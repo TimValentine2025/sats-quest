@@ -1,0 +1,2656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SATs Quest — ADHD Mission Control</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800;900&family=Nunito:wght@400;600;700;800&display=swap');
+
+/* ═══ SPACE QUEST DESIGN SYSTEM ═══════════════════════════════════════════ */
+:root {
+  /* Core palette */
+  --space-deep: #060B17;
+  --space-mid:  #0D1526;
+  --space-card: #111D35;
+  --space-lift: #172240;
+
+  /* Accents */
+  --cyan:   #22D3EE;
+  --purple: #A78BFA;
+  --green:  #4ADE80;
+  --orange: #FB923C;
+  --pink:   #F472B6;
+  --yellow: #FCD34D;
+
+  /* Text */
+  --txt:     #F0F6FF;
+  --txt-dim: #7A95C0;
+  --txt-faint:#3A5580;
+
+  /* Glows */
+  --glow-cyan:   0 0 20px rgba(34,211,238,.35);
+  --glow-green:  0 0 20px rgba(74,222,128,.35);
+  --glow-orange: 0 0 20px rgba(251,146,60,.35);
+  --glow-purple: 0 0 20px rgba(167,139,250,.35);
+
+  /* Radius */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+}
+
+/* Low-stim override */
+body.low-stim { filter: saturate(0.45) brightness(1.05); }
+body.large-text .qt { font-size:20px!important; }
+
+/* Reset */
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font-family:'Nunito',sans-serif;
+  background: var(--space-deep);
+  color: var(--txt);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Star field background */
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(1px 1px at 15% 25%, rgba(255,255,255,.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 35% 70%, rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 55% 15%, rgba(255,255,255,.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 72% 45%, rgba(255,255,255,.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 80%, rgba(255,255,255,.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 45% 90%, rgba(255,255,255,.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 8%  60%, rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(2px 2px at 65% 55%, rgba(167,139,250,.6) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 25% 85%, rgba(34,211,238,.5) 0%, transparent 100%);
+}
+
+h1,h2,h3,h4,h5 { font-family:'Baloo 2',sans-serif; }
+
+/* ═══ LAYOUT ════════════════════════════════════════════════════════════════ */
+.page {
+  position:relative; z-index:1;
+  max-width:900px; margin:0 auto;
+  padding:20px 16px 100px;
+}
+
+/* ═══ TOP BAR ═══════════════════════════════════════════════════════════════ */
+.topbar {
+  position:sticky; top:0; z-index:200;
+  background:rgba(6,11,23,.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(34,211,238,.15);
+  height:60px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 20px;
+}
+.topbar-logo {
+  font-family:'Baloo 2',sans-serif;
+  font-size:20px; font-weight:900;
+  color:var(--txt); cursor:pointer;
+  display:flex; align-items:center; gap:8px;
+  text-shadow: var(--glow-cyan);
+  letter-spacing:-.3px;
+}
+.topbar-logo span { color:var(--cyan); }
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.xp-pill {
+  display:flex; align-items:center; gap:6px;
+  background:rgba(252,211,77,.12);
+  border:1.5px solid rgba(252,211,77,.3);
+  border-radius:20px; padding:5px 14px;
+  font-weight:800; font-size:14px; color:var(--yellow);
+  font-family:'Baloo 2',sans-serif;
+}
+.streak-pill {
+  display:flex; align-items:center; gap:4px;
+  background:rgba(251,146,60,.12);
+  border:1.5px solid rgba(251,146,60,.3);
+  border-radius:20px; padding:5px 12px;
+  font-weight:800; font-size:14px; color:var(--orange);
+  font-family:'Baloo 2',sans-serif;
+}
+
+/* ═══ ACCESSIBILITY BAR ════════════════════════════════════════════════════ */
+.a11y-bar {
+  background:rgba(13,21,38,.8);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  padding:8px 20px;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.a11y-label { font-size:10px; font-weight:700; color:var(--txt-faint); text-transform:uppercase; letter-spacing:.1em; }
+.a11y-btn {
+  font-size:12px; font-weight:700; padding:4px 12px;
+  border-radius:20px;
+  border:1.5px solid rgba(255,255,255,.12);
+  background:transparent; cursor:pointer;
+  color:var(--txt-dim); transition:all .2s;
+  font-family:'Nunito',sans-serif;
+}
+.a11y-btn:hover { border-color:var(--cyan); color:var(--cyan); }
+.a11y-btn.on { background:var(--cyan); color:var(--space-deep); border-color:var(--cyan); }
+
+/* ═══ BOTTOM NAV ════════════════════════════════════════════════════════════ */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:200;
+  background:rgba(6,11,23,.95);
+  backdrop-filter:blur(16px);
+  border-top:1px solid rgba(34,211,238,.12);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.nav-btn {
+  flex:1; padding:10px 6px 8px;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  background:none; border:none; cursor:pointer;
+  color:var(--txt-faint); transition:color .2s;
+  font-family:'Nunito',sans-serif;
+}
+.nav-btn .ni { font-size:22px; }
+.nav-btn .nl { font-size:10px; font-weight:700; letter-spacing:.03em; }
+.nav-btn.active { color:var(--cyan); }
+.nav-btn.active .nl { color:var(--cyan); }
+
+/* ═══ MODAL ══════════════════════════════════════════════════════════════════*/
+.modal-backdrop {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.7);
+  backdrop-filter:blur(8px);
+  z-index:400; display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.modal-box {
+  background:var(--space-card);
+  border:1px solid rgba(34,211,238,.2);
+  border-radius:var(--r-xl);
+  padding:28px 24px;
+  max-width:460px; width:100%;
+  box-shadow:var(--glow-cyan);
+}
+.modal-box h3 { font-size:20px; color:var(--cyan); margin-bottom:12px; }
+.share-text {
+  background:var(--space-deep); border-radius:10px;
+  padding:14px 16px; font-size:12px; color:var(--txt-dim);
+  line-height:1.7; white-space:pre-wrap;
+  font-family:'Courier New',monospace; margin-bottom:16px;
+  border:1px solid rgba(255,255,255,.06);
+}
+.modal-btns { display:flex; gap:10px; }
+.modal-btn {
+  flex:1; padding:12px; border:none; border-radius:12px;
+  font-size:14px; font-weight:800; cursor:pointer;
+  font-family:'Baloo 2',sans-serif;
+}
+
+/* ═══ XP TOAST ════════════════════════════════════════════════════════════*/
+.xp-toast {
+  position:fixed; top:72px; right:18px; z-index:300;
+  background:linear-gradient(135deg,#FCD34D,#FB923C);
+  color:#000; font-weight:900; font-size:16px;
+  padding:10px 20px; border-radius:20px;
+  box-shadow:var(--glow-orange);
+  animation:toastIn .3s ease, toastOut .3s ease 1.7s forwards;
+  font-family:'Baloo 2',sans-serif;
+}
+@keyframes toastIn  { from{transform:translateX(100px);opacity:0} to{transform:none;opacity:1} }
+@keyframes toastOut { to{opacity:0;transform:translateY(-8px)} }
+
+/* ═══ HOME ═══════════════════════════════════════════════════════════════════*/
+.hero-band {
+  background:linear-gradient(135deg,rgba(34,211,238,.1) 0%,rgba(167,139,250,.1) 100%);
+  border:1px solid rgba(34,211,238,.15);
+  border-radius:var(--r-xl);
+  padding:36px 28px 32px;
+  margin-bottom:28px;
+  position:relative; overflow:hidden;
+}
+.hero-band::before {
+  content:'';
+  position:absolute; top:-60px; right:-60px;
+  width:220px; height:220px;
+  background:radial-gradient(circle,rgba(34,211,238,.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(74,222,128,.15); border:1px solid rgba(74,222,128,.3);
+  color:var(--green); font-size:11px; font-weight:800;
+  text-transform:uppercase; letter-spacing:.1em;
+  padding:4px 12px; border-radius:20px; margin-bottom:14px;
+}
+.hero-title {
+  font-size:clamp(26px,5vw,42px); font-weight:900;
+  line-height:1.1; margin-bottom:10px;
+  background:linear-gradient(135deg,#fff 30%,var(--cyan) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero-sub { font-size:15px; color:var(--txt-dim); margin-bottom:22px; max-width:500px; }
+.hero-stats { display:flex; gap:20px; flex-wrap:wrap; }
+.hero-stat .n {
+  font-family:'Baloo 2',sans-serif;
+  font-size:28px; font-weight:900; color:var(--cyan); line-height:1;
+}
+.hero-stat .l { font-size:11px; color:var(--txt-dim); margin-top:2px; }
+
+/* Screener nudge card */
+.nudge-card {
+  background:linear-gradient(135deg,rgba(167,139,250,.12),rgba(244,114,182,.08));
+  border:1px solid rgba(167,139,250,.25);
+  border-radius:var(--r-md); padding:16px 18px; margin-bottom:24px;
+  display:flex; align-items:center; gap:14px; cursor:pointer;
+  transition:border-color .2s, box-shadow .2s;
+}
+.nudge-card:hover { border-color:rgba(167,139,250,.5); box-shadow:var(--glow-purple); }
+.nudge-icon { font-size:32px; flex-shrink:0; }
+.nudge-title { font-family:'Baloo 2',sans-serif; font-size:15px; font-weight:800; color:var(--purple); }
+.nudge-sub { font-size:12px; color:var(--txt-dim); margin-top:2px; }
+
+/* How-it-works chips */
+.how-chips { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px; }
+.chip {
+  background:var(--space-card);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:var(--r-sm); padding:10px 14px;
+  display:flex; align-items:center; gap:10px; flex:1; min-width:150px;
+}
+.chip-icon { font-size:22px; }
+.chip-text h4 { font-size:12px; font-weight:800; color:var(--txt); font-family:'Baloo 2',sans-serif; }
+.chip-text p { font-size:11px; color:var(--txt-dim); margin-top:1px; }
+
+/* Section label */
+.sec-label {
+  font-family:'Baloo 2',sans-serif;
+  font-size:13px; font-weight:800; text-transform:uppercase;
+  letter-spacing:.12em; color:var(--txt-faint); margin-bottom:4px;
+}
+.sec-title {
+  font-family:'Baloo 2',sans-serif;
+  font-size:22px; font-weight:900; color:var(--txt);
+  margin-bottom:6px;
+}
+.sec-desc { font-size:13px; color:var(--txt-dim); margin-bottom:18px; }
+
+/* ═══ PAPER CARDS ════════════════════════════════════════════════════════════*/
+.papers-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:14px; margin-bottom:16px;
+}
+.pcard {
+  background:var(--space-card);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--r-lg); padding:20px;
+  cursor:pointer; transition:transform .18s,box-shadow .18s,border-color .18s;
+  position:relative; overflow:hidden;
+}
+.pcard:hover { transform:translateY(-4px); border-color:rgba(34,211,238,.25); box-shadow:var(--glow-cyan); }
+.pcard::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:3px;
+  background:var(--card-accent, linear-gradient(90deg,var(--cyan),var(--purple)));
+  border-radius:var(--r-lg) var(--r-lg) 0 0;
+}
+.pcard-num { font-size:10px; font-weight:800; color:var(--txt-faint); letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+.pcard-title { font-family:'Baloo 2',sans-serif; font-size:16px; font-weight:900; color:var(--txt); margin-bottom:8px; line-height:1.3; }
+.pcard-tags { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:12px; }
+.ptag {
+  font-size:10px; font-weight:700; padding:2px 8px;
+  border-radius:20px; border:1px solid;
+}
+.pcard-meta { display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid rgba(255,255,255,.06); }
+.pcard-qs { font-size:11px; color:var(--txt-dim); font-weight:700; }
+.pcard-xp {
+  font-family:'Baloo 2',sans-serif; font-size:12px; font-weight:900;
+  color:var(--yellow); background:rgba(252,211,77,.1);
+  border:1px solid rgba(252,211,77,.2);
+  padding:2px 9px; border-radius:20px;
+}
+.pcard-prog { margin-top:10px; }
+.prog-track {
+  height:4px; background:rgba(255,255,255,.07);
+  border-radius:2px; overflow:hidden;
+}
+.prog-fill { height:100%; border-radius:2px; transition:width .4s ease; }
+.pcard-pct { font-size:10px; color:var(--txt-faint); margin-bottom:4px; }
+.real-badge {
+  font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:.08em;
+  background:rgba(74,222,128,.15); color:var(--green);
+  border:1px solid rgba(74,222,128,.2);
+  padding:2px 7px; border-radius:20px;
+}
+
+/* ═══ PAPER HEADER ══════════════════════════════════════════════════════════*/
+.back-btn {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+  color:var(--txt-dim); font-size:13px; font-weight:700;
+  padding:7px 14px; border-radius:20px; cursor:pointer; margin-bottom:16px;
+  transition:all .2s; font-family:'Nunito',sans-serif;
+}
+.back-btn:hover { color:var(--txt); border-color:rgba(255,255,255,.25); }
+.paper-header {
+  background:var(--space-card);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r-xl); padding:24px 22px; margin-bottom:22px;
+  position:relative; overflow:hidden;
+}
+.paper-header::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:var(--ph-gradient, linear-gradient(90deg,var(--cyan),var(--purple)));
+}
+.ph-tag { font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--txt-faint); margin-bottom:6px; }
+.ph-title { font-family:'Baloo 2',sans-serif; font-size:26px; font-weight:900; color:var(--txt); margin-bottom:4px; }
+.ph-sub { font-size:13px; color:var(--txt-dim); margin-bottom:16px; }
+.ph-bar { height:6px; background:rgba(255,255,255,.07); border-radius:3px; overflow:hidden; }
+.ph-fill { height:100%; background:var(--cyan); border-radius:3px; transition:width .5s ease; }
+
+/* Sections list */
+.sections-list { display:flex; flex-direction:column; gap:12px; }
+.sec-card {
+  background:var(--space-card); border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--r-md); padding:16px 18px;
+  display:flex; align-items:center; gap:14px; cursor:pointer;
+  transition:transform .15s,box-shadow .15s,border-color .15s;
+  border-left:3px solid var(--sc-color,var(--cyan));
+}
+.sec-card:hover { transform:translateX(4px); border-color:var(--sc-color,var(--cyan)); box-shadow:var(--sc-glow,var(--glow-cyan)); }
+.sec-icon-wrap {
+  width:48px; height:48px; border-radius:14px;
+  background:var(--sc-bg,rgba(34,211,238,.1));
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; flex-shrink:0;
+}
+.sec-info { flex:1; }
+.sec-info h3 { font-family:'Baloo 2',sans-serif; font-size:15px; font-weight:800; color:var(--txt); }
+.sec-info p { font-size:12px; color:var(--txt-dim); margin-top:2px; }
+.sec-right { text-align:right; flex-shrink:0; }
+.sec-xp { font-family:'Baloo 2',sans-serif; font-size:13px; font-weight:800; color:var(--yellow); }
+.sec-inc { font-size:11px; color:var(--txt-faint); margin-top:2px; }
+.done-circle { width:28px; height:28px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; font-size:13px; color:#000; font-weight:900; flex-shrink:0; }
+
+/* ═══ RECAP SCREEN ══════════════════════════════════════════════════════════*/
+.recap-wrap { max-width:640px; margin:0 auto; }
+.recap-header {
+  border-radius:var(--r-xl); padding:28px 24px 22px;
+  margin-bottom:20px; text-align:center;
+  border:1px solid rgba(255,255,255,.08);
+}
+.recap-emoji { font-size:52px; margin-bottom:12px; }
+.recap-title { font-family:'Baloo 2',sans-serif; font-size:24px; font-weight:900; margin-bottom:8px; }
+.recap-body { font-size:14px; line-height:1.65; }
+.recap-examples { display:flex; flex-direction:column; gap:10px; margin-bottom:18px; }
+.recap-ex {
+  background:var(--space-card);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--r-md); padding:14px 16px;
+  display:flex; gap:12px; align-items:flex-start;
+}
+.rex-icon { font-size:26px; flex-shrink:0; margin-top:2px; }
+.rex-title { font-family:'Baloo 2',sans-serif; font-size:13px; font-weight:800; color:var(--cyan); margin-bottom:4px; }
+.rex-text { font-size:13px; color:var(--txt-dim); line-height:1.55; }
+.key-rule-box {
+  border-radius:var(--r-md); padding:14px 18px; margin-bottom:20px;
+  background:rgba(34,211,238,.08); border:1px solid rgba(34,211,238,.2);
+}
+.key-rule-label { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:var(--cyan); margin-bottom:6px; }
+.key-rule-text { font-family:'Baloo 2',sans-serif; font-size:15px; font-weight:800; white-space:pre-line; line-height:1.6; color:var(--txt); }
+.go-btn {
+  width:100%; padding:16px; border:none; border-radius:var(--r-md);
+  font-family:'Baloo 2',sans-serif; font-size:17px; font-weight:900;
+  cursor:pointer; transition:filter .2s,transform .1s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  color:#000;
+}
+.go-btn:hover { filter:brightness(1.1); }
+.go-btn:active { transform:scale(.98); }
+
+/* ═══ QUESTION SCREEN ════════════════════════════════════════════════════════*/
+.q-wrap { max-width:640px; margin:0 auto; }
+.q-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.q-sect-name { font-family:'Baloo 2',sans-serif; font-size:13px; font-weight:800; color:var(--cyan); }
+.q-counter { font-size:12px; color:var(--txt-dim); font-weight:700; }
+.q-progress { display:flex; gap:5px; margin-bottom:22px; }
+.q-dot { flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,.08); transition:background .3s; }
+.q-dot.cur { background:var(--cyan); box-shadow:var(--glow-cyan); }
+.q-dot.ok  { background:var(--green); }
+.q-dot.bad { background:#EF4444; }
+.reminder-box {
+  background:rgba(34,211,238,.07); border:1px solid rgba(34,211,238,.15);
+  border-radius:var(--r-md); padding:12px 16px; margin-bottom:18px;
+}
+.reminder-box h4 { font-family:'Baloo 2',sans-serif; font-size:12px; font-weight:800; color:var(--cyan); margin-bottom:8px; }
+.reminder-box ul { list-style:none; padding:0; }
+.reminder-box li { font-size:12px; color:var(--txt-dim); padding:2px 0; }
+.reminder-box li::before { content:'→  '; color:var(--cyan); font-size:10px; }
+.tt-wrap { overflow-x:auto; margin-bottom:14px; border-radius:var(--r-sm); }
+.tt-label { font-size:12px; font-weight:800; color:var(--txt-dim); margin-bottom:6px; }
+table.tt { width:100%; border-collapse:collapse; font-size:13px; }
+table.tt th { background:rgba(34,211,238,.15); color:var(--cyan); padding:9px 12px; text-align:center; font-weight:800; font-family:'Baloo 2',sans-serif; }
+table.tt td { padding:8px 12px; border-bottom:1px solid rgba(255,255,255,.05); text-align:center; color:var(--txt-dim); }
+table.tt td:first-child { font-weight:700; text-align:left; color:var(--txt); }
+table.tt tr:last-child td { border-bottom:none; }
+.qcard {
+  background:var(--space-card);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r-xl); padding:22px 22px 20px;
+  margin-bottom:14px; position:relative;
+}
+.qcard::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:var(--q-accent, var(--cyan));
+  border-radius:var(--r-xl) var(--r-xl) 0 0;
+}
+.qnum { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:var(--q-color,var(--cyan)); margin-bottom:10px; }
+.qt { font-size:17px; font-weight:700; color:var(--txt); line-height:1.55; margin-bottom:6px; }
+.qhint {
+  margin-top:12px;
+  background:rgba(167,139,250,.08); border:1px solid rgba(167,139,250,.2);
+  border-radius:var(--r-sm); padding:10px 14px;
+  display:flex; gap:8px;
+}
+.qhint-icon { font-size:16px; flex-shrink:0; }
+.qhint-text { font-size:13px; color:var(--txt-dim); line-height:1.5; }
+.qhint strong { color:var(--purple); }
+.ans-label { font-size:11px; font-weight:800; color:var(--txt-faint); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
+.ans-input {
+  width:100%; background:rgba(255,255,255,.05);
+  border:2px solid rgba(255,255,255,.12);
+  border-radius:var(--r-sm); padding:13px 16px;
+  font-size:16px; font-family:'Nunito',sans-serif; font-weight:700;
+  color:var(--txt); outline:none; transition:border-color .2s,box-shadow .2s;
+}
+.ans-input:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,211,238,.15); }
+.ans-input.ok  { border-color:var(--green); background:rgba(74,222,128,.06); box-shadow:0 0 0 3px rgba(74,222,128,.12); }
+.ans-input.bad { border-color:#EF4444; background:rgba(239,68,68,.06); box-shadow:0 0 0 3px rgba(239,68,68,.12); }
+.check-btn {
+  width:100%; padding:15px; border:none; border-radius:var(--r-md);
+  font-family:'Baloo 2',sans-serif; font-size:16px; font-weight:900;
+  cursor:pointer; margin-top:12px; transition:filter .2s, transform .1s;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  color:#000;
+}
+.check-btn:disabled { background:rgba(255,255,255,.08); color:var(--txt-faint); cursor:default; }
+.check-btn:not(:disabled):hover { filter:brightness(1.1); }
+.check-btn:active { transform:scale(.99); }
+.next-btn { background:linear-gradient(135deg,var(--green),#22D3EE)!important; color:#000!important; }
+.feedback {
+  border-radius:var(--r-md); padding:14px 16px; margin-top:12px;
+  display:flex; gap:10px; align-items:flex-start;
+}
+.feedback.ok  { background:rgba(74,222,128,.08); border:1px solid rgba(74,222,128,.25); }
+.feedback.bad { background:rgba(239,68,68,.08); border:1px solid rgba(239,68,68,.25); }
+.fb-icon { font-size:22px; flex-shrink:0; }
+.fb-title { font-family:'Baloo 2',sans-serif; font-size:14px; font-weight:800; margin-bottom:4px; }
+.feedback.ok  .fb-title { color:var(--green); }
+.feedback.bad .fb-title { color:#F87171; }
+.fb-body { font-size:13px; color:var(--txt-dim); }
+.fb-ans { font-weight:800; color:var(--green); }
+
+/* ═══ BRAIN BREAK ═══════════════════════════════════════════════════════════*/
+.bb-screen { text-align:center; padding:52px 20px; }
+.bb-emoji { font-size:72px; margin-bottom:18px; animation:bbPulse 1.5s ease-in-out infinite; }
+@keyframes bbPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+.bb-title { font-family:'Baloo 2',sans-serif; font-size:32px; font-weight:900; color:var(--orange); margin-bottom:10px; }
+.bb-text { font-size:16px; color:var(--txt-dim); max-width:460px; margin:0 auto 28px; line-height:1.6; }
+.bb-timer-ring {
+  width:100px; height:100px; border-radius:50%;
+  background:conic-gradient(var(--orange) var(--pct,100%), rgba(255,255,255,.08) 0);
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 28px;
+  box-shadow:var(--glow-orange);
+}
+.bb-timer-inner {
+  width:80px; height:80px; border-radius:50%;
+  background:var(--space-deep);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.bb-secs { font-family:'Baloo 2',sans-serif; font-size:30px; font-weight:900; color:var(--orange); line-height:1; }
+.bb-slbl { font-size:10px; color:var(--txt-dim); font-weight:700; }
+.cont-btn {
+  display:inline-block; background:var(--space-card);
+  border:1.5px solid rgba(255,255,255,.12);
+  color:var(--txt); font-size:15px; font-weight:800; padding:14px 36px;
+  border-radius:var(--r-md); cursor:pointer;
+  font-family:'Baloo 2',sans-serif; transition:all .2s;
+}
+.cont-btn:hover { border-color:var(--orange); color:var(--orange); }
+
+/* ═══ SECTION COMPLETE ═══════════════════════════════════════════════════════*/
+.sec-done-wrap {
+  max-width:480px; margin:0 auto;
+  background:var(--space-card); border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r-xl); padding:40px 28px; text-align:center;
+  position:relative; overflow:hidden;
+}
+.sec-done-wrap::before {
+  content:''; position:absolute; top:-80px; left:50%; transform:translateX(-50%);
+  width:200px; height:200px;
+  background:radial-gradient(circle,rgba(74,222,128,.2),transparent 70%);
+  pointer-events:none;
+}
+.done-burst { font-size:64px; animation:pop .4s cubic-bezier(.175,.885,.32,1.275); }
+@keyframes pop { from{transform:scale(0);opacity:0} 70%{transform:scale(1.15)} to{transform:scale(1);opacity:1} }
+.done-title { font-family:'Baloo 2',sans-serif; font-size:26px; font-weight:900; color:var(--txt); margin:8px 0 4px; }
+.done-section { font-size:13px; color:var(--txt-dim); margin-bottom:6px; }
+.done-pct { font-family:'Baloo 2',sans-serif; font-size:56px; font-weight:900; color:var(--green); margin:6px 0; line-height:1; }
+.done-lbl { font-size:13px; color:var(--txt-dim); margin-bottom:20px; }
+.stars-row { display:flex; justify-content:center; gap:8px; margin:12px 0; }
+.star { font-size:36px; transition:opacity .3s; }
+.star.dim { opacity:.15; }
+.score-chips { display:flex; justify-content:center; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+.score-chip { text-align:center; }
+.score-chip .cn { font-family:'Baloo 2',sans-serif; font-size:28px; font-weight:900; }
+.score-chip .cl { font-size:11px; color:var(--txt-dim); font-weight:700; }
+.c-correct { color:var(--green); }
+.c-wrong   { color:#F87171; }
+.c-xp      { color:var(--yellow); }
+.retry-link { background:none; border:none; color:var(--txt-faint); font-size:13px; cursor:pointer; text-decoration:underline; margin-top:10px; font-family:'Nunito',sans-serif; }
+
+/* ═══ PAPER COMPLETE ════════════════════════════════════════════════════════*/
+.paper-done-wrap { text-align:center; padding:52px 20px; max-width:500px; margin:0 auto; }
+.trophy-emoji { font-size:80px; animation:pop .5s cubic-bezier(.175,.885,.32,1.275); display:block; margin-bottom:14px; }
+.pd-title { font-family:'Baloo 2',sans-serif; font-size:36px; font-weight:900; color:var(--txt); margin-bottom:4px; }
+.pd-paper { font-size:14px; margin-bottom:14px; }
+.pd-xp-big { font-family:'Baloo 2',sans-serif; font-size:56px; font-weight:900; color:var(--yellow); margin:4px 0; }
+.pd-pct { font-family:'Baloo 2',sans-serif; font-size:52px; font-weight:900; color:var(--green); }
+.pd-lbl { font-size:13px; color:var(--txt-dim); margin:4px 0 16px; }
+.streak-bar {
+  background:rgba(251,146,60,.1); border:1px solid rgba(251,146,60,.25);
+  border-radius:var(--r-md); padding:12px 18px; margin:12px 0;
+  display:flex; align-items:center; gap:10px;
+}
+.streak-txt { font-size:13px; font-weight:800; color:var(--orange); }
+.share-btn {
+  width:100%; padding:13px; margin:14px 0 8px;
+  background:rgba(34,211,238,.1); border:1.5px solid rgba(34,211,238,.25);
+  border-radius:var(--r-md); color:var(--cyan);
+  font-size:14px; font-weight:800; cursor:pointer;
+  font-family:'Baloo 2',sans-serif; transition:all .2s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.share-btn:hover { background:rgba(34,211,238,.18); box-shadow:var(--glow-cyan); }
+.btn-row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+.action-btn {
+  padding:13px 24px; border-radius:var(--r-md);
+  font-size:14px; font-weight:800;
+  font-family:'Baloo 2',sans-serif; cursor:pointer; border:none;
+  color:#000; transition:filter .2s;
+}
+.action-btn:hover { filter:brightness(1.1); }
+
+/* ═══ SCREENER ══════════════════════════════════════════════════════════════*/
+.screener-hero {
+  background:linear-gradient(135deg,rgba(167,139,250,.12),rgba(244,114,182,.08));
+  border:1px solid rgba(167,139,250,.2);
+  border-radius:var(--r-xl); padding:32px 24px; text-align:center; margin-bottom:24px;
+}
+.screener-hero h2 { font-family:'Baloo 2',sans-serif; font-size:26px; font-weight:900; color:var(--purple); margin-bottom:8px; }
+.screener-hero p  { font-size:14px; color:var(--txt-dim); line-height:1.6; }
+.domain-pills { display:flex; gap:6px; margin-bottom:22px; flex-wrap:wrap; }
+.dp {
+  flex:1; min-width:48px; padding:7px 5px;
+  border-radius:10px; text-align:center;
+  font-size:12px; font-weight:700;
+  border:1.5px solid rgba(255,255,255,.1);
+  color:var(--txt-faint); transition:all .2s;
+}
+.dp.done { color:#000; font-size:14px; }
+.dp.cur  { font-weight:800; }
+.domain-header {
+  border-radius:var(--r-md); padding:16px 20px; margin-bottom:20px;
+  border-left:4px solid;
+}
+.dh-num { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.1em; margin-bottom:4px; }
+.dh-title { font-family:'Baloo 2',sans-serif; font-size:20px; font-weight:900; }
+.dh-sub { font-size:13px; margin-top:3px; }
+.rating-grid { display:flex; flex-direction:column; gap:10px; margin-bottom:18px; }
+.rating-row {
+  background:var(--space-card); border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--r-md); padding:14px 16px;
+}
+.rq { font-size:15px; font-weight:700; color:var(--txt); margin-bottom:10px; line-height:1.4; }
+.rbtn-row { display:flex; gap:5px; }
+.rbtn {
+  flex:1; padding:9px 4px; border-radius:10px;
+  border:1.5px solid rgba(255,255,255,.1);
+  background:transparent; cursor:pointer;
+  transition:all .18s; font-family:'Nunito',sans-serif;
+  color:var(--txt-dim); font-size:11px; font-weight:700;
+}
+.rbtn:hover { border-color:var(--purple); color:var(--purple); }
+.rbtn .rbi { font-size:20px; margin-bottom:3px; display:block; }
+.rbtn.s0 { background:rgba(74,222,128,.12); border-color:var(--green); color:var(--green); }
+.rbtn.s1 { background:rgba(252,211,77,.10); border-color:var(--yellow); color:var(--yellow); }
+.rbtn.s2 { background:rgba(251,146,60,.10); border-color:var(--orange); color:var(--orange); }
+.rbtn.s3 { background:rgba(239,68,68,.10); border-color:#F87171; color:#F87171; }
+.rbtn.s4 { background:rgba(244,114,182,.10); border-color:var(--pink); color:var(--pink); }
+.domain-nav { display:flex; gap:10px; margin-top:20px; }
+.dnav-btn {
+  flex:1; padding:13px; border:none; border-radius:var(--r-md);
+  font-weight:800; font-size:14px; cursor:pointer;
+  font-family:'Baloo 2',sans-serif; transition:filter .2s; color:#000;
+}
+.dnav-btn:disabled { background:rgba(255,255,255,.06)!important; color:var(--txt-faint)!important; cursor:default; }
+.dnav-back { background:var(--space-lift); color:var(--txt-dim)!important; flex:0 0 90px; }
+
+/* ═══ RESULTS ════════════════════════════════════════════════════════════════*/
+.results-hero {
+  border-radius:var(--r-xl); padding:28px 24px; text-align:center; margin-bottom:22px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.rh-emoji { font-size:52px; margin-bottom:10px; }
+.rh-title { font-family:'Baloo 2',sans-serif; font-size:24px; font-weight:900; margin-bottom:6px; }
+.rh-profile { font-size:18px; font-weight:800; margin:4px 0 8px; }
+.rh-desc { font-size:13px; line-height:1.6; max-width:440px; margin:0 auto; }
+.score-summary { display:flex; gap:12px; margin-bottom:22px; }
+.ss-total {
+  flex:0 0 90px; background:var(--space-card);
+  border:1px solid rgba(255,255,255,.08); border-radius:var(--r-md);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; padding:14px;
+}
+.ss-n { font-family:'Baloo 2',sans-serif; font-size:30px; font-weight:900; }
+.ss-l { font-size:11px; color:var(--txt-faint); font-weight:700; }
+.ss-desc {
+  flex:1; border-radius:var(--r-md); padding:14px 16px;
+}
+.ss-desc h4 { font-family:'Baloo 2',sans-serif; font-size:14px; font-weight:800; margin-bottom:5px; }
+.ss-desc p { font-size:12px; color:var(--txt-dim); line-height:1.55; }
+.domain-bars { display:flex; flex-direction:column; gap:9px; margin-bottom:22px; }
+.db-row {}
+.db-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+.db-name { font-size:13px; font-weight:700; color:var(--txt); }
+.db-score { font-size:12px; font-weight:800; }
+.db-track { height:9px; background:rgba(255,255,255,.07); border-radius:5px; overflow:hidden; }
+.db-fill  { height:100%; border-radius:5px; transition:width .7s ease; }
+.strat-card {
+  background:var(--space-card); border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--r-md); padding:16px 18px; margin-bottom:12px;
+  border-left:3px solid;
+}
+.strat-card h4 { font-family:'Baloo 2',sans-serif; font-size:14px; font-weight:800; margin-bottom:8px; }
+.strat-card ul { list-style:none; padding:0; }
+.strat-card li { font-size:13px; color:var(--txt-dim); padding:3px 0; }
+.strat-card li::before { content:'✓  '; font-weight:700; }
+
+/* ═══ RESPONSIVE ════════════════════════════════════════════════════════════*/
+@media(max-width:600px) {
+  .papers-grid { grid-template-columns:1fr; }
+  .hero-stats  { gap:14px; }
+  .chip        { min-width:120px; }
+  .score-summary { flex-direction:column; }
+  .ss-total    { flex-direction:row; gap:12px; justify-content:flex-start; }
+}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ANSWER CHECKING — robust normalisation
+// ══════════════════════════════════════════════════════════════════════════════
+function norm(str) {
+  return String(str)
+    .toLowerCase()
+    .trim()
+    .replace(/[£$€]/g, '')           // currency symbols
+    .replace(/\s*%/g, '%')           // "60 %" → "60%"
+    .replace(/%/g, '')               // strip %
+    .replace(/°/g, '')               // degrees
+    .replace(/\s*(cm²|cm2|cm\^2)\s*/gi, '')
+    .replace(/\s*(m²|m2|m\^2)\s*/gi, '')
+    .replace(/\s*(cm³|cm3|cm\^3)\s*/gi, '')
+    .replace(/\s*cm\s*/gi, '')       // strip "cm" unit
+    .replace(/\s*km\s*/gi, '')
+    .replace(/\s*ml\s*/gi, '')
+    .replace(/\s*kg\s*/gi, '')
+    .replace(/\s*g\b/gi, '')         // grams — word boundary
+    .replace(/\s*m\b/gi, '')         // metres
+    .replace(/,/g, '')               // commas in numbers
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function check(input, q) {
+  const n = norm(input);
+  return q.acceptedAnswers.some(a => norm(a) === n);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DATA — papers with recap sections, questions and answers
+// ══════════════════════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════════════════════
+// SENSORY SCREENER DATA
+// ══════════════════════════════════════════════════════════════════════════════
+const DOMAINS = [
+  { id:'A', label:'Auditory', emoji:'👂', color:'#2E75B6', bg:'#E3F2FD',
+    questions:['Easily distracted by background noise others ignore','Covers ears or is distressed by loud/unexpected sounds','Difficulty following instructions in noisy environments','Deliberately seeks loud noises (banging, shouting, music)','Appears unaware or slow to respond when name is called'] },
+  { id:'B', label:'Tactile', emoji:'🖐️', color:'#880E4F', bg:'#FCE4EC',
+    questions:['Avoids or is distressed by certain clothing textures','Complains about labels, seams or tight-fitting clothing','Distressed by hair brushing, haircuts or face washing','Avoids messy activities (paint, glue, sand, playdough)','Seeks intense touch: crashing, rough play, tight hugs'] },
+  { id:'C', label:'Movement', emoji:'🌀', color:'#1B5E20', bg:'#E8F5E9',
+    questions:['Constantly moving: spinning, rocking, swinging while seated','Difficulty remaining still even for short periods','Avoids swings, slides or playground equipment','Appears clumsy, trips or bumps into things frequently','Seeks intense movement: spinning, jumping, rough play'] },
+  { id:'D', label:'Body Aware', emoji:'🦾', color:'#6A1B9A', bg:'#EDE7F6',
+    questions:['Frequently bumps into objects or people unintentionally','Uses too much force: breaks things, writes very heavily','Difficulty judging personal space with others','Grips pencils or objects extremely tightly','Seeks deep pressure: heavy blankets, tight squeezes'] },
+  { id:'E', label:'Visual', emoji:'👁️', color:'#00695C', bg:'#E0F2F1',
+    questions:['Easily distracted by visual clutter or movement','Sensitive to bright lights, sunlight or fluorescents','Difficulty copying from board or from a book','Stares intensely at spinning or moving objects','Avoids visually busy or complex environments'] },
+  { id:'F', label:'Oral', emoji:'👄', color:'#C62828', bg:'#FFEBEE',
+    questions:['Extremely selective/picky eater with very limited foods','Strong aversion to certain food textures','Frequently chews objects: pencils, clothing, toys','Sensitive to toothpaste, mouthwash or strong flavours','Strong emotional reaction to food smells'] },
+  { id:'G', label:'Regulation', emoji:'🧘', color:'#E65100', bg:'#FFF3E0',
+    questions:['Overwhelmed or distressed in crowded/busy places','Requires frequent movement breaks during focus tasks','Significant meltdowns after sensory-heavy experiences','Uses repetitive behaviours (rocking, humming) to calm','Seeks deep pressure to regulate (blankets, squeezing)'] },
+];
+const LABELS = ['Never','Rarely','Sometimes','Often','Always'];
+
+function scoreBand(s) {
+  if(s<=5)  return {label:'Typical',     color:'#1B7A4A', bg:'#E8F5E9'};
+  if(s<=10) return {label:'Mild',        color:'#E65100', bg:'#FFF3E0'};
+  if(s<=15) return {label:'Moderate',    color:'#C62828', bg:'#FFEBEE'};
+  return             {label:'Significant',color:'#880E4F', bg:'#FCE4EC'};
+}
+function dominantProfile(scores) {
+  const totals = {seeking:0,avoiding:0,sensitive:0,low:0};
+  // A: Q4=seeking, Q2=avoiding, Q1=sensitive, Q5=low
+  // B: Q5=seeking, Q1=avoiding, Q2=sensitive, Q3=low(oral avoidance counted avoiding)
+  // C: Q5=seeking, Q3=avoiding, X, Q1=seeking(also)
+  // simplified: sum all and classify by highest domain pattern
+  const sMap = [
+    [4,0,0,0], // A: seeking=q4, avoiding=q2, sensitive=q1, low=q5 (indices 0-4)
+    [4,0,0,0], // B
+    [4,0,0,0], // C
+    [4,0,0,0], // D
+    [3,4,0,0], // E: seeking=q3, avoiding=q4
+    [2,0,0,0], // F: seeking=q2(chewing)
+    [0,0,0,0], // G: all regulation
+  ];
+  scores.forEach(function(domScore, di) {
+    totals.seeking += Math.round(domScore * 0.25);
+    totals.avoiding += Math.round(domScore * 0.2);
+  });
+  // Use overall total for a simpler high-level classification
+  const total = scores.reduce(function(a,b){return a+b;},0);
+  if(total <= 25) return {name:'Balanced Processor', emoji:'⚖️', color:'#1B7A4A', desc:'Your child\'s sensory system appears generally well-regulated. Minor adjustments may still help in specific situations.'};
+  const maxDomain = scores.indexOf(Math.max.apply(null,scores));
+  const profiles = [
+    {name:'Auditory Sensitive', emoji:'👂', color:'#2E75B6', desc:'Your child\'s biggest sensory challenge is with sound. Quiet, controlled environments will make the biggest difference to their focus and revision performance.'},
+    {name:'Tactile Sensitive',  emoji:'🖐️', color:'#880E4F', desc:'Touch and texture are primary sensory challenges. Comfortable clothing and predictable physical environments will help most.'},
+    {name:'Movement Seeker',    emoji:'🌀', color:'#1B5E20', desc:'Your child needs movement to regulate and think. Short sessions with built-in physical breaks are essential, not optional.'},
+    {name:'Proprioceptive Seeker', emoji:'🦾', color:'#6A1B9A', desc:'Your child benefits from deep pressure and body-awareness activities. Fidget tools and physical warm-ups before revision are highly effective.'},
+    {name:'Visually Sensitive', emoji:'👁️', color:'#00695C', desc:'Visual clutter and bright light are primary distractors. A clean, calm, low-stimulus revision space will have a significant impact.'},
+    {name:'Oral Seeker',        emoji:'👄', color:'#C62828', desc:'Oral sensory needs are prominent. Chewable tools or crunchy snacks during revision can satisfy these needs and improve focus.'},
+    {name:'Regulation Challenge',emoji:'🧘', color:'#E65100', desc:'Sensory overload and self-regulation are key challenges. The 10-minute session structure with brain breaks is specifically designed for this profile.'},
+  ];
+  return profiles[maxDomain] || profiles[6];
+}
+
+const PAPERS = [
+  // ─── PAPER 1 ───────────────────────────────────────────────────────────────
+  {
+    id:1, title:"Area, Stats & Fractions",
+    subtitle:"Perimeter · Area · Volume · Statistics · FDP",
+    color:"#1B3A6B", colorTo:"#2563EB",
+    tagBg:"#EBF3FB", tagColor:"#1B4F8A", icon:"📐", totalXP:75,
+    sections:[
+      {
+        id:"s1-1", title:"Perimeter, Area & Volume", icon:"📐",
+        color:"#1B5E20", bg:"#E8F5E9", xp:25,
+        recap:{
+          emoji:"📐", color:"#E8F5E9", textColor:"#1B5E20",
+          title:"Let's Recap: Perimeter, Area & Volume",
+          explanation:"Perimeter is the distance ALL the way around the outside of a shape — like putting a fence around a garden. Area is the amount of space INSIDE a shape — like how much carpet you need for a room. Volume is how much space a 3D shape takes up — like how much water fills a box.",
+          examples:[
+            { emoji:"🏊", title:"Swimming Pool", text:"The PERIMETER is the distance you'd walk around the edge. The AREA is the surface of the water you'd swim in. If the pool had depth, the VOLUME is how many litres it holds!" },
+            { emoji:"🍕", title:"Pizza Box", text:"The AREA of the pizza tells you how much pizza there is. A 10-inch pizza has more AREA than an 8-inch one. The box has VOLUME — that's why you can stack things inside it." },
+            { emoji:"🎮", title:"Minecraft Farm", text:"Building a wheat farm? The PERIMETER is how many fence blocks you need around the outside. The AREA tells you how many crops you can grow inside." },
+          ],
+          keyRule:"Area of rectangle = length × width\nArea of triangle = base × height ÷ 2\nVolume of cuboid = length × width × height",
+        },
+        reminder:{ title:"Quick Reminders", points:["Perimeter = add ALL sides together","Area of rectangle = length × width","Area of triangle = base × height ÷ 2","Volume of cuboid = length × width × height","Units: lengths→cm  area→cm²  volume→cm³"] },
+        questions:[
+          { id:"q1", text:"A rectangle is 14 cm long and 8 cm wide. What is the perimeter?", hint:"Use: 2 × (length + width) = 2 × (14 + 8)", answer:"44 cm", acceptedAnswers:["44","44 cm","44cm"] },
+          { id:"q2", text:"A rectangle is 14 cm long and 8 cm wide. What is the area?", hint:"Area = length × width = 14 × 8", answer:"112 cm²", acceptedAnswers:["112","112 cm2","112cm2","112 cm²","112cm²"] },
+          { id:"q3", text:"A triangle has a base of 10 cm and a height of 6 cm. What is the area?", hint:"Area = base × height ÷ 2 = (10 × 6) ÷ 2", answer:"30 cm²", acceptedAnswers:["30","30 cm2","30cm2","30 cm²","30cm²"] },
+          { id:"q4", text:"A cuboid is 5 cm long, 4 cm wide and 3 cm high. What is the volume?", hint:"Volume = l × w × h = 5 × 4 × 3", answer:"60 cm³", acceptedAnswers:["60","60 cm3","60cm3","60 cm³","60cm³"] },
+          { id:"q5", text:"Two rectangles: A is 8×5 cm and B is 3×4 cm joined together. What is the total area?", hint:"Area A = 8×5 = 40. Area B = 3×4 = 12. Total = 40+12", answer:"52 cm²", acceptedAnswers:["52","52 cm2","52cm2","52 cm²","52cm²"] },
+        ]
+      },
+      {
+        id:"s1-2", title:"Statistics", icon:"📊",
+        color:"#1565C0", bg:"#E3F2FD", xp:25,
+        brainBreak:"Stand up and do 10 star jumps! Then get a drink of water. You have earned it! 💪",
+        recap:{
+          emoji:"📊", color:"#E3F2FD", textColor:"#1565C0",
+          title:"Let's Recap: Statistics",
+          explanation:"Statistics is all about collecting data and making sense of it. The MEAN (average) is the 'fair share' number — if everyone had exactly the same amount, what would it be? Pie charts split a circle (360°) into sections to show fractions of a total.",
+          examples:[
+            { emoji:"🍬", title:"Sharing Sweets", text:"You have 5 friends. Together you have 35 sweets. The MEAN is 35 ÷ 5 = 7 sweets each — that's what everyone would get if it was perfectly fair!" },
+            { emoji:"🥧", title:"Pie Chart Pizza", text:"Imagine sharing a pizza. If the 'pepperoni' slice is 120° of the pie chart, that's 120/360 = 1/3 of the whole pizza. If 30 people were asked, 10 chose pepperoni." },
+            { emoji:"📈", title:"Gaming Scores", text:"Your scores this week were: 80, 90, 70, 100, 60. The MEAN = (80+90+70+100+60) ÷ 5 = 400 ÷ 5 = 80. That's your average score!" },
+          ],
+          keyRule:"Mean = (add all values together) ÷ (how many values there are)\nPie chart: number = (degrees ÷ 360) × total",
+        },
+        reminder:{ title:"Quick Reminders", points:["Mean = total ÷ how many values","Pie chart: fraction = degrees ÷ 360","Multiply fraction by total to find quantity","Check: all pie chart degrees must add to 360°"] },
+        questions:[
+          { id:"q6", text:"Ages of 5 children: 9, 11, 10, 8, 12. What is the mean age?", hint:"Add all 5 ages first: 9+11+10+8+12=50. Then ÷5", answer:"10", acceptedAnswers:["10","10 years"] },
+          { id:"q7", text:"Pie chart: Maths = 120° out of 360°. 30 children surveyed. How many chose Maths?", hint:"Fraction = 120÷360 = 1/3. Then 1/3 × 30 = 10", answer:"10", acceptedAnswers:["10","10 children"] },
+          { id:"q8", text:"Temperatures: 9am=8°C, 10am=11°C, 11am=14°C. What was it at 11am?", hint:"Read directly from the data above", answer:"14", acceptedAnswers:["14","14°c","14 degrees","14c"] },
+          { id:"q9", text:"Test scores: 72, 85, 63, 91, 78, 85. What is the mean score?", hint:"Add all 6: 72+85+63+91+78+85=474. Then ÷6", answer:"79", acceptedAnswers:["79"] },
+          { id:"q10", text:"Football = 150° on a pie chart. 240 people surveyed. How many chose football?", hint:"150÷360 = 5/12. Then 5/12 × 240 = 100", answer:"100", acceptedAnswers:["100","100 people"] },
+        ]
+      },
+      {
+        id:"s1-3", title:"Fractions, Decimals & Percentages", icon:"🔢",
+        color:"#6A1B9A", bg:"#EDE7F6", xp:25,
+        brainBreak:"Close your eyes, breathe in for 4 counts, hold 4, out 4. Do this 3 times. 🧘",
+        recap:{
+          emoji:"🔢", color:"#EDE7F6", textColor:"#6A1B9A",
+          title:"Let's Recap: Fractions, Decimals & Percentages",
+          explanation:"Fractions, decimals and percentages are three different ways of writing the SAME amount. It's like saying the same thing in three different languages. Once you can switch between them, these questions become much easier!",
+          examples:[
+            { emoji:"💵", title:"Money is the Best Example!", text:"50p is EXACTLY the same as £0.50 (decimal) and 50% of £1 (percentage) and 1/2 of a pound (fraction). They're all the same thing — just said differently." },
+            { emoji:"🏆", title:"Exam Score", text:"You score 17/20 on a test. As a decimal: 17÷20 = 0.85. As a percentage: 0.85 × 100 = 85%. Well done! The fraction 17/20 = decimal 0.85 = percentage 85%." },
+            { emoji:"🛒", title:"Shop Discount", text:"'20% off' means you save 0.20 of the price. So a £50 game gets a £10 discount (20% of £50 = £10). New price = £40. Knowing FDP saves you money in real life!" },
+          ],
+          keyRule:"Fraction → Decimal: divide top by bottom (top ÷ bottom)\nDecimal → Percentage: multiply by 100\nPercentage → Decimal: divide by 100",
+        },
+        reminder:{ title:"Quick Reminders", points:["Fraction → Decimal: top ÷ bottom","Decimal → %: × 100","% → Decimal: ÷ 100","10% = ÷ 10. Use this to build any percentage","Key facts: 1/2=0.5=50%  1/4=0.25=25%  1/5=0.2=20%"] },
+        questions:[
+          { id:"q11", text:"Convert 3/5 to a percentage.", hint:"3 ÷ 5 = 0.6. Then × 100 = 60%", answer:"60%", acceptedAnswers:["60","60%","60 percent"] },
+          { id:"q12", text:"Find 35% of 240.", hint:"10%=24. 30%=72. 5%=12. Total: 72+12=84", answer:"84", acceptedAnswers:["84"] },
+          { id:"q13", text:"A jacket costs £80 and is reduced by 15%. What is the sale price?", hint:"15% of £80: 10%=£8, 5%=£4, total=£12 discount. £80-£12=£68", answer:"£68", acceptedAnswers:["68","£68","£68.00"] },
+          { id:"q14", text:"Write 0.35 as a fraction in its simplest form.", hint:"0.35 = 35/100. HCF of 35 and 100 is 5. Divide: 7/20", answer:"7/20", acceptedAnswers:["7/20"] },
+          { id:"q15", text:"Which is the largest: 0.7, 65%, 3/4 or 0.62?", hint:"Convert all to decimals: 0.7, 0.65, 0.75, 0.62. Largest is 0.75", answer:"3/4", acceptedAnswers:["3/4","0.75","75%","three quarters"] },
+        ]
+      }
+    ]
+  },
+
+  // ─── PAPER 2 ───────────────────────────────────────────────────────────────
+  {
+    id:2, title:"Ratio, Algebra & Decimals",
+    subtitle:"Ratio · Scale Factor · Algebra · Decimal-Fraction Links",
+    color:"#6A1B9A", colorTo:"#9C27B0",
+    tagBg:"#EDE7F6", tagColor:"#6A1B9A", icon:"⚖️", totalXP:75,
+    sections:[
+      {
+        id:"s2-1", title:"Ratio", icon:"⚖️",
+        color:"#6A1B9A", bg:"#EDE7F6", xp:20,
+        recap:{
+          emoji:"⚖️", color:"#EDE7F6", textColor:"#6A1B9A",
+          title:"Let's Recap: Ratio",
+          explanation:"Ratio compares two (or more) amounts to each other. It answers: for every __ of this, how many of that? The key trick is always finding the value of ONE PART first, then multiplying.",
+          examples:[
+            { emoji:"🍹", title:"Squash Ratio", text:"Squash is mixed 1:4 (squash:water). For every 1 part squash, you use 4 parts water. If you use 50ml squash, you need 200ml water. Total drink = 250ml." },
+            { emoji:"🎨", title:"Mixing Paint", text:"Red and blue in ratio 3:5 to make purple. Total parts = 8. If you want 400ml of purple: 1 part = 50ml. Red = 3×50 = 150ml. Blue = 5×50 = 250ml." },
+            { emoji:"⚽", title:"Team Ratio", text:"Boys to girls in football team is 2:3. The team has 20 players. Total parts = 5. 1 part = 4 players. Boys = 2×4 = 8. Girls = 3×4 = 12." },
+          ],
+          keyRule:"Step 1: Add the ratio numbers to find TOTAL PARTS\nStep 2: Total ÷ Total parts = value of 1 PART\nStep 3: Multiply by each ratio number for each share",
+        },
+        reminder:{ title:"Quick Reminders", points:["Ratio compares quantities: written as a:b","Total parts = sum of all ratio numbers","1 part = total amount ÷ total parts","Then multiply for each share","Simplify: divide both by their HCF"] },
+        questions:[
+          { id:"q1", text:"Simplify the ratio 24:36.", hint:"HCF of 24 and 36 is 12. Divide both by 12", answer:"2:3", acceptedAnswers:["2:3","2 : 3"] },
+          { id:"q2", text:"Share £60 in the ratio 2:3. How much is the LARGER share?", hint:"Total parts=5. £60÷5=£12 per part. Larger = 3×£12", answer:"£36", acceptedAnswers:["36","£36","£36.00"] },
+          { id:"q3", text:"Boys:girls ratio is 3:4 in a class of 28. How many boys?", hint:"Total parts=7. 28÷7=4. Boys = 3×4", answer:"12", acceptedAnswers:["12","12 boys"] },
+          { id:"q4", text:"Flour:sugar is 5:2. You use 350g of flour. How much sugar?", hint:"350÷5=70g per part. Sugar = 2×70", answer:"140g", acceptedAnswers:["140","140 g","140g"] },
+          { id:"q5", text:"Red:blue paint is 3:1. How much red to make 200ml purple?", hint:"Total parts=4. 200÷4=50ml per part. Red=3×50", answer:"150ml", acceptedAnswers:["150","150 ml","150ml"] },
+        ]
+      },
+      {
+        id:"s2-2", title:"Scale Factor", icon:"📏",
+        color:"#00695C", bg:"#E0F2F1", xp:15,
+        brainBreak:"Get up and walk around the room once. Take 5 deep breaths as you go. 🚶",
+        recap:{
+          emoji:"📏", color:"#E0F2F1", textColor:"#00695C",
+          title:"Let's Recap: Scale Factor",
+          explanation:"A scale factor tells you how many times BIGGER (or smaller) a shape has become. Like zooming in and out on a photo — every measurement changes by the same amount.",
+          examples:[
+            { emoji:"🗺️", title:"Map Scale", text:"A map at 1:50,000 means 1cm on the map = 50,000cm (500m) in real life. Scale factors let us draw HUGE things (like countries) on a small piece of paper!" },
+            { emoji:"📸", title:"Zooming a Photo", text:"If you zoom in by scale factor 2, everything doubles. A photo that was 10cm×8cm becomes 20cm×16cm. ALL measurements multiply by the same scale factor." },
+            { emoji:"🏗️", title:"Architect Blueprint", text:"Architects draw buildings at 1:100. A room that's 6cm on the blueprint is actually 600cm = 6 metres in real life! You × by the scale factor to get real life size." },
+          ],
+          keyRule:"Enlarged size = original × scale factor\nScale factor = new length ÷ original length\nEvery single side multiplies by the SAME scale factor",
+        },
+        reminder:{ title:"Quick Reminders", points:["Scale factor = new ÷ original","Enlarge: multiply every length by scale factor","Reduce: divide every length by scale factor","ALL sides change by the same factor"] },
+        questions:[
+          { id:"q6", text:"A rectangle is 4cm × 6cm. Enlarged by scale factor 3. What is the new LONGER side?", hint:"Both sides × 3. Longer side: 6×3 = 18cm", answer:"18cm", acceptedAnswers:["18","18 cm","18cm"] },
+          { id:"q7", text:"Original triangle: 5cm, 7cm, 9cm. Enlarged version: 15cm, 21cm, 27cm. What is the scale factor?", hint:"New ÷ original: 15÷5 = 3. Check: 21÷7 = 3 ✓", answer:"3", acceptedAnswers:["3"] },
+          { id:"q8", text:"On a map, 2cm = 5km. Two towns are 8cm apart on the map. Real distance?", hint:"1cm = 2.5km. So 8cm = 8 × 2.5 = 20km", answer:"20km", acceptedAnswers:["20","20 km","20km"] },
+        ]
+      },
+      {
+        id:"s2-3", title:"Simple Algebra", icon:"🔡",
+        color:"#1565C0", bg:"#E3F2FD", xp:20,
+        brainBreak:"Stretch both arms above your head, hold 5 seconds. Repeat 3 times! 🙆",
+        recap:{
+          emoji:"🔡", color:"#E3F2FD", textColor:"#1565C0",
+          title:"Let's Recap: Algebra",
+          explanation:"In algebra, letters are just MYSTERY NUMBERS waiting to be found. Think of it like a puzzle: 'I'm thinking of a number. I multiply it by 3 and get 12. What's my number?' That's algebra! You work BACKWARDS using inverse operations.",
+          examples:[
+            { emoji:"📦", title:"Mystery Box Game", text:"Imagine each letter is a box hiding a secret number. 4n = 20 means 4 boxes all contain the same number, totalling 20. So each box = 20 ÷ 4 = 5. n = 5!" },
+            { emoji:"🛍️", title:"Shopping", text:"You buy 3 identical items and spend £15. How much is one item? 3x = 15, so x = 15 ÷ 3 = £5. Algebra is just organised common sense!" },
+            { emoji:"📐", title:"Using Formulae", text:"Area = length × width. If I write it as A = l × w, I can swap in any numbers. If l=8 and w=5, then A = 8×5 = 40. Formulae are shorthand rules!" },
+          ],
+          keyRule:"To solve equations: use INVERSE operations to get the letter alone\n+ and − are inverses of each other\n× and ÷ are inverses of each other",
+        },
+        reminder:{ title:"Quick Reminders", points:["Letters are just mystery numbers","Inverse of + is −, inverse of × is ÷","Work step by step: deal with + or − first","Then deal with × or ÷","Substitute: swap letters for numbers in formulae"] },
+        questions:[
+          { id:"q9", text:"Find the value of n:   5n = 45", hint:"Divide both sides by 5: n = 45 ÷ 5", answer:"9", acceptedAnswers:["9","n=9","n = 9"] },
+          { id:"q10", text:"Find the value of p:   3p + 7 = 28", hint:"Step 1: 28-7=21. Step 2: 21÷3=p", answer:"7", acceptedAnswers:["7","p=7","p = 7"] },
+          { id:"q11", text:"Hexagon perimeter: P = 6s. If P = 42 cm, find s.", hint:"42 ÷ 6 = s", answer:"7cm", acceptedAnswers:["7","7 cm","7cm"] },
+          { id:"q12", text:"Area of triangle: A = (b × h) ÷ 2. Find A when b=9 and h=8.", hint:"(9 × 8) ÷ 2 = 72 ÷ 2 = 36", answer:"36 cm²", acceptedAnswers:["36","36 cm2","36cm2","36 cm²","36cm²"] },
+        ]
+      },
+      {
+        id:"s2-4", title:"Decimal & Fraction Links", icon:"🔄",
+        color:"#E65100", bg:"#FFF3E0", xp:20,
+        brainBreak:"Clap 20 times as fast as you can, then shake out your hands. Go! 👏",
+        recap:{
+          emoji:"🔄", color:"#FFF3E0", textColor:"#E65100",
+          title:"Let's Recap: Decimal-Fraction Equivalences",
+          explanation:"Every fraction can be written as a decimal, and every decimal can be written as a fraction. The ones below come up ALL the time in SATs — learn them by heart and you'll fly through these questions!",
+          examples:[
+            { emoji:"🎂", title:"Cutting a Cake into 8 Slices", text:"1 slice out of 8 = 1/8 = 0.125. Two slices = 2/8 = 1/4 = 0.25. Four slices = 4/8 = 1/2 = 0.5. The fraction and decimal say exactly the same thing!" },
+            { emoji:"💯", title:"Turn Fractions into Decimals", text:"Rule: divide top by bottom. 3/8 = 3 ÷ 8 = 0.375. 5/8 = 5 ÷ 8 = 0.625. 7/8 = 7 ÷ 8 = 0.875. Notice the pattern: they all end in 25, 5, 75 or 125!" },
+            { emoji:"🏅", title:"Memory Trick for Eighths", text:"1/8=0.125, 2/8=0.25, 3/8=0.375, 4/8=0.5, 5/8=0.625, 6/8=0.75, 7/8=0.875. Each one goes up by 0.125. Once you know 0.125, you can work them all out!" },
+          ],
+          keyRule:"1/8=0.125   3/8=0.375   5/8=0.625   7/8=0.875\n1/3=0.333...   2/3=0.667...\nTo simplify a fraction: divide both by the HCF",
+        },
+        reminder:{ title:"Key Facts", points:["1/8=0.125  3/8=0.375  5/8=0.625  7/8=0.875","1/3=0.333...   2/3=0.666...","Fraction → decimal: top ÷ bottom","Decimal → fraction: put over 10/100/1000 then simplify"] },
+        questions:[
+          { id:"q13", text:"Write 5/8 as a decimal.", hint:"5 ÷ 8 = 0.625", answer:"0.625", acceptedAnswers:["0.625"] },
+          { id:"q14", text:"Write 0.125 as a fraction in its simplest form.", hint:"0.125 = 125/1000. Simplify: ÷125 each side = 1/8", answer:"1/8", acceptedAnswers:["1/8"] },
+          { id:"q15", text:"Which is the largest: 7/8, 0.8, 78% or 0.875?", hint:"In decimals: 7/8=0.875, 0.8, 78%=0.78, 0.875. Two are equal!", answer:"7/8", acceptedAnswers:["7/8","0.875","both are 0.875","7/8 and 0.875","7/8 = 0.875"] },
+        ]
+      }
+    ]
+  },
+
+  // ─── PAPER 3 ───────────────────────────────────────────────────────────────
+  {
+    id:3, title:"Fractions & Measures",
+    subtitle:"Equivalent Fractions · Mixed Numbers · All Operations · Metric & Imperial",
+    color:"#00695C", colorTo:"#00897B",
+    tagBg:"#E0F2F1", tagColor:"#004D40", icon:"➗", totalXP:90,
+    sections:[
+      {
+        id:"s3-1", title:"Equivalent Fractions", icon:"➗",
+        color:"#00695C", bg:"#E0F2F1", xp:20,
+        recap:{
+          emoji:"➗", color:"#E0F2F1", textColor:"#00695C",
+          title:"Let's Recap: Equivalent Fractions",
+          explanation:"Equivalent fractions are different fractions that are EXACTLY the same amount. Think of cutting a pizza into more and more slices — you still have the same amount of pizza, just cut differently.",
+          examples:[
+            { emoji:"🍕", title:"Pizza Party", text:"1/2 a pizza = 2/4 = 4/8 = 50/100. You could cut it 4 different ways and still have the same amount! The bottom number just tells you how many slices the whole pizza is cut into." },
+            { emoji:"📏", title:"Find the Missing Number", text:"3/5 = ?/20. To get from 5 to 20 you ×4, so you must also ×4 the top: 3×4 = 12. So 3/5 = 12/20. Always do the SAME thing to top AND bottom!" },
+            { emoji:"🎯", title:"Simplifying", text:"24/36 — HCF of 24 and 36 is 12. Divide both by 12: 24÷12=2 and 36÷12=3. So 24/36 = 2/3. A fraction is in its SIMPLEST FORM when the only common factor left is 1." },
+          ],
+          keyRule:"Equivalent: × or ÷ top AND bottom by the SAME number\nSimplify: divide both by their HCF\nCompare: find a common denominator",
+        },
+        reminder:{ title:"Quick Reminders", points:["Equivalent: ×÷ top AND bottom by same number","Simplify: find HCF, divide both by it","To compare: convert to same denominator","The bigger the denominator, the smaller each slice!"] },
+        questions:[
+          { id:"q1", text:"Find the missing number:   3/5 = ?/35", hint:"5×7=35. So 3×7=21", answer:"21", acceptedAnswers:["21"] },
+          { id:"q2", text:"Simplify 18/24 fully.", hint:"HCF of 18 and 24 is 6. 18÷6=3, 24÷6=4", answer:"3/4", acceptedAnswers:["3/4"] },
+          { id:"q3", text:"Are 4/6 and 10/15 equivalent? (Yes or No)", hint:"Simplify both: 4/6=2/3. 10/15=2/3. They're equal!", answer:"Yes", acceptedAnswers:["yes","Yes","YES","y","yep","they are equal","equal"] },
+          { id:"q4", text:"Which is the SMALLEST: 2/3, 3/4, 5/6 or 1/2?", hint:"Convert to 12ths: 8/12, 9/12, 10/12, 6/12. Smallest is 6/12", answer:"1/2", acceptedAnswers:["1/2","0.5","50%","a half"] },
+        ]
+      },
+      {
+        id:"s3-2", title:"Mixed Numbers", icon:"🔢",
+        color:"#1565C0", bg:"#E3F2FD", xp:15,
+        brainBreak:"Do 5 jumping jacks, then sit back down — your brain needs a burst of energy! ⚡",
+        recap:{
+          emoji:"🔢", color:"#E3F2FD", textColor:"#1565C0",
+          title:"Let's Recap: Mixed Numbers & Improper Fractions",
+          explanation:"A mixed number has a whole part AND a fraction part (like 2¾). An improper fraction has a bigger number on top than bottom (like 11/4). They mean the SAME thing — just written differently. SATs questions love asking you to swap between them!",
+          examples:[
+            { emoji:"🍫", title:"Chocolate Bars", text:"You have 2 whole chocolate bars and ¾ of another. That's the mixed number 2¾. As an improper fraction: each bar has 4 pieces, so 2 whole bars = 8 pieces. Plus 3 more = 11 pieces out of 4 = 11/4." },
+            { emoji:"🔄", title:"Mixed → Improper", text:"3 2/5: multiply the whole number by the bottom (3×5=15), then add the top (15+2=17). Answer = 17/5. Think of it as: how many fifths altogether?" },
+            { emoji:"🔁", title:"Improper → Mixed", text:"19/4: divide top by bottom (19÷4=4 remainder 3). So 4 whole ones plus 3 left over = 4 3/4. The remainder always becomes the new top number!" },
+          ],
+          keyRule:"Mixed → Improper: (whole × bottom) + top, keep same bottom\nImproper → Mixed: top ÷ bottom = whole number, remainder = new top",
+        },
+        reminder:{ title:"Quick Reminders", points:["Mixed→Improper: (whole × denominator) + numerator","Improper→Mixed: divide top ÷ bottom","Remainder becomes the new numerator","Same denominator throughout"] },
+        questions:[
+          { id:"q5", text:"Convert 3 2/5 to an improper fraction.", hint:"3×5=15. 15+2=17. Answer: 17/5", answer:"17/5", acceptedAnswers:["17/5"] },
+          { id:"q6", text:"Convert 19/4 to a mixed number.", hint:"19÷4=4 remainder 3. Answer: 4 3/4", answer:"4 3/4", acceptedAnswers:["4 3/4","4 and 3/4","4¾","4 3/4"] },
+          { id:"q7", text:"Which is larger: 2 1/3 or 7/3? (or are they equal?)", hint:"2 1/3 = 2×3+1 = 7/3. They're the same!", answer:"Equal", acceptedAnswers:["equal","they are equal","same","Equal","both equal","equal / 7/3","7/3","same value"] },
+        ]
+      },
+      {
+        id:"s3-3", title:"Fraction Operations", icon:"✖️",
+        color:"#880E4F", bg:"#FCE4EC", xp:25,
+        brainBreak:"Walk to the nearest window and look outside for 30 seconds. Rest your eyes! 👀",
+        recap:{
+          emoji:"✖️", color:"#FCE4EC", textColor:"#880E4F",
+          title:"Let's Recap: Adding, Subtracting, Multiplying & Dividing Fractions",
+          explanation:"Each fraction operation has its own method — you can't mix them up! The trickiest part is ADD and SUBTRACT needing a common denominator first. For MULTIPLY and DIVIDE, common denominator is NOT needed.",
+          examples:[
+            { emoji:"➕", title:"Adding/Subtracting: Match the Bottom First!", text:"1/3 + 1/4: The bottoms (3 and 4) are different. Find LCD: 3×4=12. Convert: 4/12 + 3/12 = 7/12. You CANNOT just add 1+1=2 and 3+4=7. That would be wrong!" },
+            { emoji:"✖️", title:"Multiplying: Just Multiply Straight Across", text:"2/3 × 3/5 = (2×3)/(3×5) = 6/15 = 2/5. No common denominator needed — just top×top and bottom×bottom. Then simplify if you can." },
+            { emoji:"➗", title:"Dividing: Flip the Second Fraction!", text:"3/4 ÷ 1/2. Flip the second fraction: 1/2 becomes 2/1. Now multiply: 3/4 × 2/1 = 6/4 = 1½. The rule is: Keep, Change, Flip!" },
+          ],
+          keyRule:"ADD/SUB: Find common denominator first, then add/sub tops only\nMULTIPLY: top×top, bottom×bottom, then simplify\nDIVIDE: flip second fraction then multiply (Keep, Change, Flip!)",
+        },
+        reminder:{ title:"Quick Reminders", points:["Add/Sub: find LCD first","Multiply: straight across — top×top, bottom×bottom","Divide: Keep first fraction, Change ÷ to ×, Flip second fraction","Always simplify your final answer"] },
+        questions:[
+          { id:"q8", text:"Calculate: 3/4 + 2/5", hint:"LCD of 4 and 5 is 20. 3/4=15/20, 2/5=8/20. 15/20+8/20=23/20", answer:"23/20", acceptedAnswers:["23/20","1 3/20","1 and 3/20","23/20 or 1 3/20"] },
+          { id:"q9", text:"Calculate: 5/6 − 1/4", hint:"LCD of 6 and 4 is 12. 5/6=10/12, 1/4=3/12. 10/12-3/12=7/12", answer:"7/12", acceptedAnswers:["7/12"] },
+          { id:"q10", text:"Calculate: 2/3 × 3/5 (give answer in simplest form)", hint:"2×3=6, 3×5=15. So 6/15. HCF=3. 6÷3=2, 15÷3=5. Answer: 2/5", answer:"2/5", acceptedAnswers:["2/5","6/15"] },
+          { id:"q11", text:"Calculate: 3/4 ÷ 1/2", hint:"Keep 3/4, Change ÷ to ×, Flip 1/2 to 2/1. So 3/4 × 2/1 = 6/4 = 3/2", answer:"3/2", acceptedAnswers:["3/2","1 1/2","1.5","1 and a half","6/4"] },
+          { id:"q12", text:"A jug holds 3/4 litre, split equally between 3 glasses. How much per glass?", hint:"3/4 ÷ 3 = 3/4 × 1/3 = 3/12 = 1/4 litre", answer:"1/4 litre", acceptedAnswers:["1/4","0.25","250ml","1/4 litre","a quarter"] },
+        ]
+      },
+      {
+        id:"s3-4", title:"Metric & Imperial Measures", icon:"📏",
+        color:"#E65100", bg:"#FFF3E0", xp:30,
+        brainBreak:"Drink some water. 5 deep breaths. One section left — you're nearly done! 💧",
+        recap:{
+          emoji:"📏", color:"#FFF3E0", textColor:"#E65100",
+          title:"Let's Recap: Metric & Imperial Measures",
+          explanation:"Metric is the modern measurement system (metres, kilograms, litres). Imperial is the old British system (miles, pounds, feet). The UK uses both! SATs always tests your ability to convert within and between them.",
+          examples:[
+            { emoji:"🏃", title:"Running Distance", text:"A 5km run = 5,000 metres (×1000). A mile is about 1.6km, so 5 miles ≈ 8km. Road signs in the UK still use miles, but your sports watch uses km!" },
+            { emoji:"🛒", title:"Supermarket Shopping", text:"A bag of sugar is 1kg = 1,000g. A tin of beans weighs 400g = 0.4kg. Most food labels use grams (g) and kilograms (kg). Converting between them: just ×1000 or ÷1000." },
+            { emoji:"🧃", title:"Drinks Bottles", text:"A standard water bottle is 500ml = 0.5 litres. A big bottle is 2 litres = 2,000ml. To go from litres to ml: ×1000. To go from ml to litres: ÷1000." },
+          ],
+          keyRule:"BIG unit → SMALL unit: MULTIPLY\nSMALL unit → BIG unit: DIVIDE\n×1000: km↔m, kg↔g, litres↔ml\n1 mile ≈ 1.6km  |  1 foot = 12 inches",
+        },
+        reminder:{ title:"Key Conversions", points:["10mm=1cm, 100cm=1m, 1000m=1km","1000g=1kg, 1000ml=1 litre","1 mile ≈ 1.6km  |  1 foot = 12 inches","Big→Small: MULTIPLY  |  Small→Big: DIVIDE"] },
+        questions:[
+          { id:"q13", text:"Convert 3.5 km to metres.", hint:"km→m: ×1000. So 3.5×1000=3500", answer:"3500m", acceptedAnswers:["3500","3500 m","3500m","3,500"] },
+          { id:"q14", text:"Convert 450 cm to metres.", hint:"cm→m: ÷100. So 450÷100=4.5", answer:"4.5m", acceptedAnswers:["4.5","4.5 m","4.5m"] },
+          { id:"q15", text:"Convert 2.75 kg to grams.", hint:"kg→g: ×1000. So 2.75×1000=2750", answer:"2750g", acceptedAnswers:["2750","2750 g","2750g","2,750"] },
+          { id:"q16", text:"5 miles = approximately how many km? (Use 1 mile ≈ 1.6 km)", hint:"5 × 1.6 = 8", answer:"8km", acceptedAnswers:["8","8 km","8km"] },
+          { id:"q17", text:"2.5 litres = how many millilitres?", hint:"litres→ml: ×1000. 2.5×1000=2500", answer:"2500ml", acceptedAnswers:["2500","2500 ml","2500ml","2,500"] },
+          { id:"q18", text:"180 cm in metres and centimetres: ___ m ___ cm", hint:"180÷100=1 remainder 80. So 1m 80cm", answer:"1m 80cm", acceptedAnswers:["1m 80cm","1 m 80 cm","1m80cm","1 metre 80","1 metre 80cm","1.8m","1.8 m"] },
+        ]
+      }
+    ]
+  },
+
+  // ─── PAPER 4 ───────────────────────────────────────────────────────────────
+  {
+    id:4, title:"Place Value & Four Operations",
+    subtitle:"Numbers to 10 Million · Addition · Subtraction · Multiplication · Division",
+    color:"#1B5E20", colorTo:"#2E7D32",
+    tagBg:"#E8F5E9", tagColor:"#1B5E20", icon:"🔢", totalXP:80,
+    sections:[
+      {
+        id:"s4-1", title:"Place Value", icon:"🔢",
+        color:"#1B5E20", bg:"#E8F5E9", xp:35,
+        recap:{
+          emoji:"🔢", color:"#E8F5E9", textColor:"#1B5E20",
+          title:"Let's Recap: Place Value to 10 Million",
+          explanation:"Every digit in a number has a VALUE depending on WHERE it sits. The number 4,623,781 has 7 digits and each one is worth a completely different amount based on its column position.",
+          examples:[
+            { emoji:"🏠", title:"Number Houses", text:"Think of each column as a different street. The ones live on the cheapest street, but the millions live in a mansion! The digit 6 in 4,623,781 lives in the Hundred Thousands street — it's worth 600,000!" },
+            { emoji:"🔭", title:"Big Numbers in Science", text:"The UK population is about 67,000,000 (67 million). The distance to the Moon is about 384,000km. We use big numbers all the time — understanding place value makes them manageable." },
+            { emoji:"🌡️", title:"Negative Numbers", text:"-10°C is colder than -3°C because it's further below zero. On a number line, the further LEFT you go, the smaller the number. -8 < -3 < -1 < 0 < 2 < 5." },
+          ],
+          keyRule:"Columns (R→L): Ones | Tens | Hundreds | Thousands | Ten Thousands | Hundred Thousands | Millions\nRounding: look ONE place RIGHT. 5+ = round up, 4 or less = stay",
+        },
+        reminder:{ title:"Quick Reminders", points:["Columns R→L: Ones, Tens, Hundreds, Thousands, Ten Thousands, Hundred Thousands, Millions","Rounding: look ONE digit to the RIGHT of where you're rounding to","5 or more → round up  |  4 or less → stay the same","Negative: more negative = SMALLER value (-8 < -2)"] },
+        questions:[
+          { id:"q1", text:"What is the value of the digit 6 in the number 4,623,781?", hint:"Count columns from the right: Ones, Tens, Hundreds, Thousands, Ten Thousands, HundredThousands...", answer:"600,000", acceptedAnswers:["600000","600,000","six hundred thousand"] },
+          { id:"q2", text:"Round 6,847,329 to the nearest million.", hint:"Look at the hundred thousands digit (8). 8≥5 so round UP to 7 million", answer:"7,000,000", acceptedAnswers:["7000000","7,000,000","7 million"] },
+          { id:"q3", text:"Round 4,362,194 to the nearest 100,000.", hint:"Look at the ten thousands digit (6). 6≥5 so round UP", answer:"4,400,000", acceptedAnswers:["4400000","4,400,000"] },
+          { id:"q4", text:"What is 100,000 less than 4,250,000?", hint:"Subtract from the hundred thousands column: 4,250,000 − 100,000", answer:"4,150,000", acceptedAnswers:["4150000","4,150,000"] },
+          { id:"q5", text:"Order smallest first: -8, -3, 2, -1, 5. What is the SECOND number in the list?", hint:"On a number line: -8 is furthest left. Then -3, then -1, then 2, then 5", answer:"-3", acceptedAnswers:["-3"] },
+          { id:"q6", text:"Which is larger: -2 or -7?", hint:"Think of a number line. -2 is closer to zero than -7, so it's larger", answer:"-2", acceptedAnswers:["-2"] },
+          { id:"q7", text:"What number is 1,000 more than 3,456,000?", hint:"Add 1,000 to the thousands column", answer:"3,457,000", acceptedAnswers:["3457000","3,457,000"] },
+        ]
+      },
+      {
+        id:"s4-2", title:"Addition & Subtraction", icon:"➕",
+        color:"#1565C0", bg:"#E3F2FD", xp:20,
+        brainBreak:"March on the spot for 30 seconds. Your brain needs oxygen! 🏃",
+        recap:{
+          emoji:"➕", color:"#E3F2FD", textColor:"#1565C0",
+          title:"Let's Recap: Addition & Subtraction",
+          explanation:"For large numbers, the column method is the most reliable approach. Line up digits carefully, work right to left, and carry or borrow one column at a time. BODMAS (Brackets, Orders, Division, Multiplication, Addition, Subtraction) tells you the ORDER to calculate when there are mixed operations.",
+          examples:[
+            { emoji:"🛒", title:"Tuck Shop Total", text:"You spend £14,560 on Monday and £8,493 on Tuesday. To add them, line up the digits in columns and work right to left. Carry any tens into the next column! Total = £23,053." },
+            { emoji:"🎮", title:"BODMAS in Videogames", text:"Score: 5 + 3 × 4. Without BODMAS, you might do (5+3)×4=32. With BODMAS: multiplication FIRST, so 3×4=12, then 5+12=17. The order matters — just like reading an instruction manual!" },
+            { emoji:"🔍", title:"Estimation First", text:"Always estimate before you calculate! 34,567 + 28,493 ≈ 35,000 + 28,000 = 63,000. After calculating, check your answer is close to 63,000. If it's wildly different, you've made an error somewhere." },
+          ],
+          keyRule:"BODMAS: Brackets first, then Orders, then ÷ and ×, then + and −\nColumn method: line up digits, work right to left\nAlways estimate first to check your answer makes sense",
+        },
+        reminder:{ title:"Quick Reminders", points:["Line up digits carefully in columns","Work right to left: carry or borrow as needed","BODMAS: Brackets → Powers → ×÷ → +−","÷ and × have EQUAL priority (left to right)","Always estimate first!"] },
+        questions:[
+          { id:"q8", text:"Calculate: 34,567 + 28,493", hint:"Estimate: 35,000+28,000≈63,000. Now calculate column by column", answer:"63,060", acceptedAnswers:["63060","63,060"] },
+          { id:"q9", text:"Calculate: 82,400 − 37,856", hint:"Estimate: 82,000-38,000≈44,000. Use column subtraction, borrow carefully", answer:"44,544", acceptedAnswers:["44544","44,544"] },
+          { id:"q10", text:"Calculate using BODMAS: 8 + 4 × (9 − 3) ÷ 2", hint:"Brackets: (9-3)=6. Multiply: 4×6=24. Divide: 24÷2=12. Add: 8+12=20", answer:"20", acceptedAnswers:["20"] },
+        ]
+      },
+      {
+        id:"s4-3", title:"Multiplication & Division", icon:"✖️",
+        color:"#880E4F", bg:"#FCE4EC", xp:25,
+        brainBreak:"5 slow shoulder rolls forwards, 5 backwards, then shake your wrists out. 🔄",
+        recap:{
+          emoji:"✖️", color:"#FCE4EC", textColor:"#880E4F",
+          title:"Let's Recap: Multiplication & Division",
+          explanation:"Long multiplication and long division are the two key written methods for SATs Paper 1. They sound scary but follow simple steps. With practice, they become automatic.",
+          examples:[
+            { emoji:"📦", title:"Long Multiplication: 346 × 27", text:"Step 1: 346 × 7 = 2,422. Step 2: Write a 0, then 346 × 2 = 692, so the row is 6,920. Step 3: Add the two rows: 2,422 + 6,920 = 9,342. The 0 placeholder is CRUCIAL — don't forget it!" },
+            { emoji:"🚌", title:"Long Division: 4,872 ÷ 24", text:"Bus stop method: how many 24s in 48? 2. How many 24s in 7? 0 — bring down 72. 72÷24=3. How many 24s in 0? 0 — done. Answer: 203." },
+            { emoji:"⬆️", title:"Round Up or Round Down?", text:"'456 children need minibuses that hold 18.' 456÷18=25.33. You can't have 0.33 of a bus, and 25 buses only fits 25×18=450 people. You'd leave 6 behind! Round UP to 26 buses." },
+          ],
+          keyRule:"Long multiplication: units row first, add 0, tens row, then add both rows\nLong division: bus stop — work left to right, bring down remainders\nWord problems: underline key numbers BEFORE calculating",
+        },
+        reminder:{ title:"Quick Reminders", points:["Long ×: units first, then 0+tens, then add both rows","Long ÷: bus stop — left to right, bring down remainders","Check ×: answer × divisor should = original number","Word problems: UNDERLINE what's being asked FIRST"] },
+        questions:[
+          { id:"q11", text:"Calculate: 346 × 27", hint:"346×7=2422. Put 0, then 346×2=692 → 6920. Add: 2422+6920", answer:"9,342", acceptedAnswers:["9342","9,342"] },
+          { id:"q12", text:"Calculate: 4,872 ÷ 24", hint:"Bus stop: 48÷24=2, 72÷24=3, 0÷24=0. Answer: 203", answer:"203", acceptedAnswers:["203"] },
+          { id:"q13", text:"48 boxes, each containing 144 pencils. How many pencils in total?", hint:"48 × 144. Try: 48×100=4800, 48×40=1920, 48×4=192. Total: 4800+1920+192", answer:"6,912", acceptedAnswers:["6912","6,912"] },
+          { id:"q14", text:"456 children need minibuses holding 18 each. How many buses are needed?", hint:"456÷18=25.33. Can't have 0.33 of a bus — round UP to 26", answer:"26", acceptedAnswers:["26","26 buses"] },
+        ]
+      }
+    ]
+  },
+
+  // ─── PAPER 5 ───────────────────────────────────────────────────────────────
+  {
+    id:5, title:"Money, Time & Timetables",
+    subtitle:"Money · Time · Timetables · Ratio · Problem Solving",
+    color:"#C62828", colorTo:"#E53935",
+    tagBg:"#FFEBEE", tagColor:"#C62828", icon:"💰", totalXP:80,
+    sections:[
+      {
+        id:"s5-1", title:"Money Problems", icon:"💰",
+        color:"#C62828", bg:"#FFEBEE", xp:20,
+        recap:{
+          emoji:"💰", color:"#FFEBEE", textColor:"#C62828",
+          title:"Let's Recap: Money Problems",
+          explanation:"Money questions in SATs involve buying, selling, sharing, discounts and profits. The golden rule is always work in pence (not pounds with decimals) to avoid mistakes, then convert back to pounds at the end.",
+          examples:[
+            { emoji:"🛍️", title:"Change from £20", text:"3 pens at £2.35 each. Total = 3 × 235p = 705p = £7.05. Change from £20 = 2000p - 705p = 1295p = £12.95. Working in pence eliminates decimal confusion!" },
+            { emoji:"🏷️", title:"Percentage Discounts", text:"25% off a £60 jacket. 25% = 1/4 of £60 = £15 discount. New price = £60 - £15 = £45. Or: find 75% of £60 directly: 0.75 × 60 = £45. Both methods work!" },
+            { emoji:"🍰", title:"Sharing Bills", text:"4 friends share a restaurant bill of £38.40. £38.40 ÷ 4 = £9.60 each. Think in pence: 3840p ÷ 4 = 960p = £9.60. No decimals to worry about!" },
+          ],
+          keyRule:"Always write £ and use 2 decimal places (e.g. £3.40 not £3.4)\nPercentage saving: (saving ÷ original price) × 100\nWork in pence to avoid decimal errors",
+        },
+        reminder:{ title:"Quick Reminders", points:["Write £ sign and 2 decimal places always","Work in pence: multiply £ by 100 first","Discount % = (saving ÷ original) × 100","Read question: is it asking for TOTAL or CHANGE?"] },
+        questions:[
+          { id:"q1", text:"4 friends share a £13.60 pizza equally. How much does each person pay?", hint:"In pence: 1360p ÷ 4 = 340p = £3.40", answer:"£3.40", acceptedAnswers:["3.40","£3.40","3.4","£3.4"] },
+          { id:"q2", text:"Notebooks cost £2.35 each. Maya buys 6 and pays with £20. How much change?", hint:"6 × £2.35 = £14.10. Change = £20.00 - £14.10 = £5.90", answer:"£5.90", acceptedAnswers:["5.90","£5.90","5.9","£5.9"] },
+          { id:"q3", text:"2 adult (£8.50) + 3 child (£5.25) cinema tickets. Total cost?", hint:"Adults: 2×£8.50=£17.00. Children: 3×£5.25=£15.75. Total: £17+£15.75", answer:"£32.75", acceptedAnswers:["32.75","£32.75"] },
+          { id:"q4", text:"A jacket reduced from £120 to £96. What percentage discount is this?", hint:"Saving=£24. (24÷120)×100=20%", answer:"20%", acceptedAnswers:["20","20%","20 percent"] },
+        ]
+      },
+      {
+        id:"s5-2", title:"Time & Timetables", icon:"🕐",
+        color:"#1565C0", bg:"#E3F2FD", xp:20,
+        brainBreak:"Count backwards from 20 to 1 OUT LOUD — it resets your brain! 🔢",
+        recap:{
+          emoji:"🕐", color:"#E3F2FD", textColor:"#1565C0",
+          title:"Let's Recap: Time & Timetables",
+          explanation:"Time questions involve calculating durations (how long?) and reading timetables. The key trick for durations: count UP from start to end in steps (don't subtract directly — it confuses am/pm). For timetables: read ACROSS for the same journey.",
+          examples:[
+            { emoji:"🚂", title:"Train Journey Duration", text:"Train leaves at 08:15 and arrives at 09:50. Count: 08:15 → 09:00 = 45 mins. 09:00 → 09:50 = 50 mins. Total = 95 minutes = 1 hour 35 minutes. Counting up is safer than subtracting!" },
+            { emoji:"🌙", title:"24-Hour Clock", text:"12-hour to 24-hour: for pm times, add 12 to the hour. 3pm = 3+12 = 15:00. 9:30pm = 21:30. For 24-hour to 12-hour: if over 12, subtract 12 and add pm. 20:45 = 8:45pm." },
+            { emoji:"📅", title:"Reading a Timetable", text:"To find journey time: look along the same ROW (same train) for departure and arrival. To find which train to catch: look DOWN a column (same stop) to find a time AFTER you arrive at the stop." },
+          ],
+          keyRule:"Duration: count UP from start to end in steps\n24-hour pm → 12-hour: subtract 12 (e.g. 15:00 → 3pm)\n12-hour pm → 24-hour: add 12 (e.g. 8pm → 20:00)\nTimetable: ACROSS = same train, DOWN = same stop different times",
+        },
+        tableData:{
+          title:"Train Timetable",
+          headers:["Station","Train A","Train B","Train C","Train D"],
+          rows:[
+            ["London",    "08:15","09:00","11:30","14:45"],
+            ["Gatwick",   "08:42","09:28","11:57","15:12"],
+            ["Brighton",  "09:10","09:56","12:25","15:40"],
+            ["Worthing",  "09:31","10:18","12:46","16:01"],
+            ["Portsmouth","10:05","10:52","13:20","16:35"],
+          ]
+        },
+        reminder:{ title:"Quick Reminders", points:["Duration: count UP from start to end","24-hour clock: 1pm=13:00, 2pm=14:00...","Timetable: ACROSS for same journey, DOWN for same stop","Check: am times don't cross into pm by accident"] },
+        questions:[
+          { id:"q5", text:"Train A: London 08:15 → Brighton 09:10. How long is the journey?", hint:"Count: 08:15→09:00=45mins. 09:00→09:10=10mins. Total=55mins", answer:"55 minutes", acceptedAnswers:["55","55 minutes","55 mins","55min","55 min"] },
+          { id:"q6", text:"Which is the LATEST train from London arriving at Worthing BEFORE 10:30?", hint:"Worthing arrivals: A=09:31 ✓, B=10:18 ✓, C=12:46 ✗. Latest one that's still before 10:30 is...", answer:"Train B", acceptedAnswers:["b","B","train b","Train B"] },
+          { id:"q7", text:"A film starts at 19:45 and lasts 2 hours 35 minutes. What time does it end? (24-hour)", hint:"19:45 + 2hrs = 21:45. 21:45 + 35mins: 45+35=80mins=1hr20. So 21:45+35min=22:20", answer:"22:20", acceptedAnswers:["22:20","2220","22.20","10:20pm"] },
+          { id:"q8", text:"How many minutes does Train A take from London to Portsmouth?", hint:"08:15→10:05. 08:15→10:00=105mins. 10:00→10:05=5mins. Total=110mins", answer:"110 minutes", acceptedAnswers:["110","110 minutes","110 mins","1 hour 50","1h50","1h50min"] },
+        ]
+      },
+      {
+        id:"s5-3", title:"Ratio & Problem Solving", icon:"🧩",
+        color:"#1B5E20", bg:"#E8F5E9", xp:40,
+        brainBreak:"Get a healthy snack and some water. You've been working hard — you deserve it! 🍎",
+        recap:{
+          emoji:"🧩", color:"#E8F5E9", textColor:"#1B5E20",
+          title:"Let's Recap: Problem Solving",
+          explanation:"Problem solving questions mix different maths topics. The trick is to SLOW DOWN, identify what maths is needed, and break the problem into steps. Never try to do everything at once.",
+          examples:[
+            { emoji:"🔍", title:"Detective Steps", text:"Step 1: READ the whole question. Step 2: UNDERLINE key numbers. Step 3: IDENTIFY the maths type (is it ratio? percentage? division?). Step 4: WORK through it step by step. Step 5: CHECK does it make sense?",},
+            { emoji:"⏱️", title:"Speed Problems", text:"Time = Distance ÷ Speed. If you travel 300km at 60km/h: Time = 300÷60 = 5 hours. This formula works for any unit: miles/mph, metres/m/s. Always check the units match!" },
+            { emoji:"📐", title:"Compound Shapes", text:"For areas with shapes combined or removed: split into simple rectangles/triangles, find each area, then ADD or SUBTRACT. Always draw it out and label each part!" },
+          ],
+          keyRule:"Problem solving steps:\n1. Read carefully — what is being ASKED?\n2. Underline key numbers\n3. Identify maths type (÷ × + − ratio % area?)\n4. Work step by step\n5. Check: does your answer make sense?",
+        },
+        reminder:{ title:"Quick Reminders", points:["UNDERLINE what's being asked before calculating","Ratio: find total parts → 1 part → each share","Time = Distance ÷ Speed","Compound area = split into parts → find each → add/subtract","ALWAYS check your answer makes sense"] },
+        questions:[
+          { id:"q9", text:"Angles in a triangle are in ratio 1:2:3. What is the LARGEST angle? (Angles sum to 180°)", hint:"Total parts=6. 180÷6=30° per part. Largest=3×30°", answer:"90°", acceptedAnswers:["90","90°","90 degrees"] },
+          { id:"q10", text:"84 sweets split in ratio 4 red : 3 green. How many green sweets?", hint:"Total parts=7. 84÷7=12. Green=3×12=36", answer:"36", acceptedAnswers:["36","36 green","36 sweets"] },
+          { id:"q11", text:"£2,450 split in ratio 3:2:5. How much is the LARGEST share?", hint:"Total parts=10. £2450÷10=£245. Largest=5×£245", answer:"£1,225", acceptedAnswers:["1225","£1225","£1,225","1,225"] },
+          { id:"q12", text:"A car travels 210 miles at an average speed of 60 mph. How long does it take?", hint:"Time = Distance ÷ Speed = 210 ÷ 60 = 3.5 = 3 hours 30 minutes", answer:"3h 30min", acceptedAnswers:["3h 30min","3 hours 30 minutes","3.5 hours","3h30min","3h30","3:30","3 and a half hours"] },
+          { id:"q13", text:"Garden 15m × 8m. A 4m × 4m patio in one corner. Area NOT covered by patio?", hint:"Garden=15×8=120m². Patio=4×4=16m². Remaining=120-16=104m²", answer:"104 m²", acceptedAnswers:["104","104 m2","104m2","104 m²","104m²"] },
+          { id:"q14", text:"Three consecutive even numbers add to 54. What is the SMALLEST?", hint:"Middle number n: (n-2)+n+(n+2)=3n=54, n=18. Smallest=n-2=16", answer:"16", acceptedAnswers:["16"] },
+          { id:"q15", text:"Which gives the largest answer: A=25% of 400, B=1/3 of 360, C=0.3×350?", hint:"A=100. B=120. C=105. Which is biggest?", answer:"B", acceptedAnswers:["b","B","option b","Option B","B (120)","120"] },
+        ]
+      }
+    ]
+  },
+
+  // ─── PAPER 6 ───────────────────────────────────────────────────────────────
+  {
+    id:6, title:"Shapes, Angles & Data",
+    subtitle:"2D & 3D Shapes · Angles · Charts & Graphs · Timetables",
+    color:"#880E4F", colorTo:"#AD1457",
+    tagBg:"#FCE4EC", tagColor:"#880E4F", icon:"🔺", totalXP:85,
+    sections:[
+      {
+        id:"s6-1", title:"2D & 3D Shape Properties", icon:"🔺",
+        color:"#880E4F", bg:"#FCE4EC", xp:25,
+        recap:{
+          emoji:"🔺", color:"#FCE4EC", textColor:"#880E4F",
+          title:"Let's Recap: Properties of 2D & 3D Shapes",
+          explanation:"SATs tests your knowledge of shape properties — faces, edges, vertices, interior angles. The key is to VISUALISE the shape before answering. If you're unsure, sketch it quickly!",
+          examples:[
+            { emoji:"🎲", title:"3D Shape Counting", text:"A cube: 6 faces (like a dice), 12 edges (lines where faces meet), 8 vertices (corners). There's a formula: F + V − E = 2 (Euler's formula). For a cube: 6+8-12=2 ✓ Use it to check your answers!" },
+            { emoji:"⬡", title:"Regular Hexagon", text:"A regular hexagon has 6 equal sides. Sum of ALL interior angles = (6-2)×180° = 720°. Since it's REGULAR (all equal), each angle = 720°÷6 = 120°. The formula (n-2)×180° works for ANY polygon!" },
+            { emoji:"🏕️", title:"Triangular Prism (Toblerone!)", text:"A triangular prism is shaped like a Toblerone box. It has 5 faces (2 triangles + 3 rectangles), 9 edges, and 6 vertices. Sketch it and count — it helps you remember!" },
+          ],
+          keyRule:"Interior angles formula: (n-2) × 180°\nEuler's formula: Faces + Vertices − Edges = 2\nSquare-based pyramid: 5F, 8E, 5V\nTriangular prism: 5F, 9E, 6V\nCube: 6F, 12E, 8V",
+        },
+        reminder:{ title:"Key Shape Facts", points:["Interior angles: (n-2) × 180° for any polygon","Regular: all sides and angles equal","Square-based pyramid: 5 faces, 8 edges, 5 vertices","Triangular prism: 5 faces, 9 edges, 6 vertices","Euler: Faces + Vertices − Edges = 2"] },
+        questions:[
+          { id:"q1", text:"I have 5 faces: 1 square base and 4 triangular faces. What am I?", hint:"Think pyramid shapes. Square on the base, triangles on the sides", answer:"square-based pyramid", acceptedAnswers:["square-based pyramid","square based pyramid","square pyramid"] },
+          { id:"q2", text:"A regular hexagon: what is each interior angle? (Hint: total = 720°)", hint:"720° ÷ 6 sides = 120°", answer:"120°", acceptedAnswers:["120","120°","120 degrees"] },
+          { id:"q3", text:"A triangular prism has how many edges?", hint:"Think of a Toblerone box — count all the lines where faces meet", answer:"9", acceptedAnswers:["9","9 edges"] },
+          { id:"q4", text:"An octagon has 8 sides. What is the sum of its interior angles?", hint:"Formula: (n-2)×180°. For octagon: (8-2)×180 = 6×180", answer:"1080°", acceptedAnswers:["1080","1080°","1,080","1080 degrees"] },
+          { id:"q5", text:"A cube has 6 faces and 8 vertices. How many edges? (Use: F + V − E = 2)", hint:"6 + 8 − E = 2. So 14 − E = 2. E = 12", answer:"12", acceptedAnswers:["12","12 edges"] },
+        ]
+      },
+      {
+        id:"s6-2", title:"Measuring & Calculating Angles", icon:"📐",
+        color:"#E65100", bg:"#FFF3E0", xp:25,
+        brainBreak:"Stand up, spell your name out loud jumping on each letter. Silly but it works! 🎯",
+        recap:{
+          emoji:"📐", color:"#FFF3E0", textColor:"#E65100",
+          title:"Let's Recap: Angles",
+          explanation:"Angle rules are like laws of nature — they ALWAYS work. Once you know the rules, you can find any missing angle. The key is to identify WHICH rule applies before calculating.",
+          examples:[
+            { emoji:"🚪", title:"Straight Line = 180°", text:"Imagine a door frame. The top is a straight line = 180°. If one angle is 70°, the other must be 110° (because 70+110=180). Angles on a straight line always add to 180°." },
+            { emoji:"🧭", title:"Angles in Triangles = 180°", text:"ANY triangle, no matter its shape or size, always has angles summing to 180°. If you know 2 angles, subtract both from 180° to find the third. 48° + 73° + ? = 180°, so ? = 59°." },
+            { emoji:"🔄", title:"Parallel Line Angles", text:"When two parallel lines are crossed by a transversal: Corresponding angles (F-shape) are EQUAL. Alternate angles (Z-shape) are also EQUAL. Co-interior angles (C-shape) add to 180°." },
+          ],
+          keyRule:"Straight line = 180°   |   Around a point = 360°\nTriangle = 180°   |   Quadrilateral = 360°\nCorresponding angles (parallel lines, F-shape) = EQUAL\nAlternate angles (parallel lines, Z-shape) = EQUAL",
+        },
+        reminder:{ title:"Angle Rules", points:["Straight line = 180°   |   Full turn = 360°","Triangle = 180°   |   Quadrilateral = 360°","Corresponding angles (F-shape, parallel lines) = EQUAL","Alternate angles (Z-shape, parallel lines) = EQUAL","Vertically opposite angles are always EQUAL"] },
+        questions:[
+          { id:"q6", text:"Two angles on a straight line. One angle is 67°. What is the other?", hint:"Straight line = 180°. 180 − 67 = 113°", answer:"113°", acceptedAnswers:["113","113°","113 degrees"] },
+          { id:"q7", text:"A triangle has angles 48° and 73°. What is the third angle?", hint:"Triangle = 180°. 180 − 48 − 73 = 59°", answer:"59°", acceptedAnswers:["59","59°","59 degrees"] },
+          { id:"q8", text:"A quadrilateral has angles 95°, 110° and 78°. Find the fourth angle.", hint:"Quadrilateral = 360°. 360 − 95 − 110 − 78 = 77°", answer:"77°", acceptedAnswers:["77","77°","77 degrees"] },
+          { id:"q9", text:"Angles around a point: 112°, 89° and x. Find x.", hint:"Around a point = 360°. 360 − 112 − 89 = 159°", answer:"159°", acceptedAnswers:["159","159°","159 degrees"] },
+          { id:"q10", text:"Two parallel lines, transversal angle = 125°. What is the alternate angle?", hint:"Alternate angles (Z-shape) are always EQUAL", answer:"125°", acceptedAnswers:["125","125°","125 degrees"] },
+        ]
+      },
+      {
+        id:"s6-3", title:"Charts, Graphs & Data", icon:"📊",
+        color:"#1565C0", bg:"#E3F2FD", xp:35,
+        brainBreak:"Drink some water. 5 deep breaths. This is the LAST section! You're amazing! 💧",
+        recap:{
+          emoji:"📊", color:"#E3F2FD", textColor:"#1565C0",
+          title:"Let's Recap: Reading Charts & Graphs",
+          explanation:"Data questions test whether you can READ information accurately from charts and CALCULATE from it. The most common mistakes are misreading scales and forgetting to check the units. ALWAYS check the scale before reading ANY value.",
+          examples:[
+            { emoji:"🥧", title:"Pie Charts", text:"A pie chart is a circle split into slices. The WHOLE circle = 360°. If the 'football' slice is 90°, that's 90/360 = 1/4 of everyone. If 200 people were surveyed: 1/4 × 200 = 50 chose football. The formula always works!" },
+            { emoji:"📈", title:"Line Graphs", text:"Line graphs show how something CHANGES over time. To read a value: go UP from the x-axis until you hit the line, then across to the y-axis. Watch the scale! If marks are every 2 units, don't assume every mark is 1 unit." },
+            { emoji:"🎮", title:"Mean from Data", text:"Your gaming scores this week: 85, 72, 91, 68, 79. Mean = (85+72+91+68+79) ÷ 5 = 395 ÷ 5 = 79. The mean tells you the 'typical' score if all results were equalised." },
+          ],
+          keyRule:"Mean = total of all values ÷ number of values\nPie chart: number = (degrees ÷ 360) × total\nALWAYS check scale before reading values\nBar chart: read to exact TOP of bar",
+        },
+        tableData:{
+          title:"Favourite Subject Survey (180 pupils)",
+          headers:["Subject","Maths","English","Science","Art"],
+          rows:[["Degrees on pie chart","80°","100°","60°","120°"]]
+        },
+        reminder:{ title:"Graph Reading Rules", points:["ALWAYS check the scale on both axes first","Pie chart: (degrees ÷ 360) × total = quantity","Mean = sum ÷ count  |  Median = middle value","Read to TOP of bar exactly — check scale carefully"] },
+        questions:[
+          { id:"q11", text:"Pie chart: Maths = 80°, total 180 pupils surveyed. How many chose Maths?", hint:"80÷360=2/9. Then 2/9 × 180 = 40", answer:"40", acceptedAnswers:["40","40 pupils"] },
+          { id:"q12", text:"Same survey: how many MORE pupils chose Art (120°) than Science (60°)?", hint:"Art: 120/360×180=60. Science: 60/360×180=30. Difference=60-30=30", answer:"30", acceptedAnswers:["30","30 pupils"] },
+          { id:"q13", text:"Temperatures: 4, 7, 12, 16, 18, 15, 11°C. What is the mean? (1 d.p.)", hint:"Sum=4+7+12+16+18+15+11=83. Mean=83÷7=11.857...≈11.9", answer:"11.9°C", acceptedAnswers:["11.9","11.9°c","11.9 degrees","11.86","11.857"] },
+          { id:"q14", text:"Same temperatures (4,7,12,16,18,15,11°C). At which recording was the temperature highest?", hint:"Just find the largest value in the list: 18°C", answer:"18°C", acceptedAnswers:["18","18°c","18 degrees","18°C"] },
+          { id:"q15", text:"Pie chart: 'cycling' = 72°, 200 children surveyed. How many chose cycling?", hint:"72÷360=1/5. Then 1/5 × 200 = 40", answer:"40", acceptedAnswers:["40","40 children"] },
+          { id:"q16", text:"Temperature at 9am = 8°C, at 3pm = 14°C. What was the increase?", hint:"14 − 8 = 6°C", answer:"6°C", acceptedAnswers:["6","6°c","6 degrees","6°C"] },
+          { id:"q17", text:"In a bar chart, Year 6 scored 78 and Year 5 scored 65. What is the difference?", hint:"78 − 65 = 13", answer:"13", acceptedAnswers:["13"] },
+        ]
+      }
+    ]
+  }
+];
+
+// ══ PAST SATs PAPERS DATA ════════════════════════════════════════════════════
+// Crown copyright material. Re-used under Open Government Licence v3.0.
+// Source: satspapersguide.co.uk / gov.uk national curriculum assessments.
+// Note: 2021 and 2020 SATs were cancelled due to COVID-19.
+// ═════════════════════════════════════════════════════════════════════════════
+const ARITHMETIC_RECAP = {
+  basic: {
+    emoji:'🔢', title:"Quick Recap: Arithmetic",
+    explanation:"Paper 1 is arithmetic only — no calculator allowed! Work left to right, check for tricky zeros, and estimate first so you know if your answer is reasonable.",
+    examples:[
+      {emoji:'💡', title:'Estimate first', text:'Before calculating 807×8, estimate: 800×8=6,400. Your answer should be close to 6,400. If you get 60,000, something went wrong!'},
+      {emoji:'🧮', title:'BODMAS order', text:'Always do Brackets, then Orders (powers), then ÷ and ×, then + and −. Never left-to-right unless operations have equal priority.'},
+      {emoji:'🎯', title:'Missing numbers', text:'For ___ × 233 = 0, ask: what times anything = 0? Only 0! For 326 + ___ = 380, count up from 326 to 380 = 54.'},
+    ],
+    keyRule:'Estimate first. BODMAS order. Work carefully with zeros.\nMissing number? Use inverse operations to find it.',
+  },
+  fractions: {
+    emoji:'➗', title:"Quick Recap: Fractions & Decimals",
+    explanation:"The key to fraction arithmetic: common denominators for + and −, straight across for ×, flip and multiply for ÷.",
+    examples:[
+      {emoji:'➕', title:'Adding fractions', text:'1/3 − 1/9: convert 1/3 to 3/9 first. Then 3/9 − 1/9 = 2/9. ALWAYS find common denominator before adding or subtracting!'},
+      {emoji:'✖️', title:'Fraction × fraction', text:'5/8 ÷ 3 = 5/8 × 1/3 = 5/24. Keep-Change-Flip! Flip the second fraction and multiply.'},
+      {emoji:'💰', title:'Fractions of amounts', text:'3/8 × 240: find 1/8 first (240÷8=30), then × 3 = 90. Always find the unit fraction first.'},
+    ],
+    keyRule:'Add/Sub: common denominator first.\nMultiply: straight across. Divide: Keep-Change-Flip.\nFraction of amount: ÷ by denominator, × by numerator.',
+  },
+  percentages: {
+    emoji:'💯', title:"Quick Recap: Percentages",
+    explanation:"Build any percentage from 10% and 1%. 10% = divide by 10. 1% = divide by 100. Add parts together.",
+    examples:[
+      {emoji:'🧩', title:'Building percentages', text:'19% of 2300: 10%=230, 9%=207, 19%=437. Or: 20%=460, minus 1%=23, gives 437. Both work!'},
+      {emoji:'📊', title:'65% of 540', text:'50%=270, 10%=54, 5%=27. 65% = 270+54+27 = 351.'},
+      {emoji:'🎯', title:'5% shortcut', text:'5% = half of 10%. If 10% of 860=86, then 5%=43. Fastest method for 5%.'},
+    ],
+    keyRule:'10% = ÷ 10. 1% = ÷ 100.\nBuild: 65% = 50% + 10% + 5%\nAlternative: 65% = 100% − 35%',
+  },
+};
+
+const PAST_PAPERS = [
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAPER 7 — 2025 KS2 Maths Paper 1: Arithmetic (Crown copyright 2025)
+  // ══════════════════════════════════════════════════════════════════════════
+  {
+    id:7, title:'2025 SATs — Paper 1', subtitle:'Arithmetic · No Calculator · Real Past Paper',
+    color:'#1B3A6B', colorTo:'#2563EB', tagBg:'#EBF3FB', tagColor:'#1B4F8A',
+    icon:'📝', totalXP:80, year:2025, paper:1,
+    sections:[
+      {
+        id:'s7-1', title:'Place Value & Basic Operations', icon:'🔢',
+        color:'#1B3A6B', bg:'#EBF3FB', xp:20,
+        recap:{...ARITHMETIC_RECAP.basic, color:'#EBF3FB', textColor:'#1B3A6B'},
+        reminder:{title:'Paper 1 Rules',points:['No calculator allowed','Put answer in the box','Skip and come back if stuck','All answers as a single value','Mixed fractions or whole numbers for fraction answers']},
+        questions:[
+          {id:'q1',text:'7,549 = 7,000 + ___ + 40 + 9',hint:'7549 − 7000 − 40 − 9 = ?',answer:'500',acceptedAnswers:['500']},
+          {id:'q2',text:'456 − 385 =',hint:'Estimate: 460 − 390 ≈ 70. Column subtraction.',answer:'71',acceptedAnswers:['71']},
+          {id:'q3',text:'___ × 233 = 0',hint:'What number multiplied by anything gives 0?',answer:'0',acceptedAnswers:['0']},
+          {id:'q4',text:'904 − 8 =',hint:'Count back 8 from 904.',answer:'896',acceptedAnswers:['896']},
+          {id:'q5',text:'84 ÷ 12 =',hint:'12 × 7 = 84. Think times tables.',answer:'7',acceptedAnswers:['7']},
+        ]
+      },
+      {
+        id:'s7-2', title:'Mental Multiplication & Division', icon:'✖️',
+        color:'#1B5E20', bg:'#E8F5E9', xp:20,
+        brainBreak:'Stand up! 10 star jumps, then shake out your hands. You\'re doing a real past paper — amazing! ⭐',
+        recap:{...ARITHMETIC_RECAP.basic, color:'#E8F5E9', textColor:'#1B5E20'},
+        reminder:{title:'Mental Maths Tips',points:['Split numbers: 6×832 = 6×800 + 6×32','Missing number: use inverse operation','54 × 10 = 540; × 100 = 5,400','÷ by 9: think 9× tables']},
+        questions:[
+          {id:'q6',text:'6 × 832 =',hint:'6×800=4,800. 6×32=192. Add together.',answer:'4,992',acceptedAnswers:['4992','4,992']},
+          {id:'q7',text:'12 × 3 × 10 =',hint:'12×3=36. Then 36×10=360.',answer:'360',acceptedAnswers:['360']},
+          {id:'q8',text:'326 + ___ = 380',hint:'Count up from 326 to 380: 380 − 326 = ?',answer:'54',acceptedAnswers:['54']},
+          {id:'q9',text:'72 ÷ ___ = 9',hint:'9 × ? = 72. Think: 9 × 8 = 72.',answer:'8',acceptedAnswers:['8']},
+          {id:'q10',text:'540 ÷ 6 =',hint:'54 ÷ 6 = 9, so 540 ÷ 6 = 90.',answer:'90',acceptedAnswers:['90']},
+        ]
+      },
+      {
+        id:'s7-3', title:'Written Calculations', icon:'📐',
+        color:'#880E4F', bg:'#FCE4EC', xp:20,
+        brainBreak:'Walk to a window, look outside for 30 seconds. Let your eyes rest. Back in 60 seconds! 👁️',
+        recap:{...ARITHMETIC_RECAP.basic, color:'#FCE4EC', textColor:'#880E4F'},
+        reminder:{title:'Written Method Reminders',points:['Estimate first — always','Column method: line up digits','Long mult: units row, then 0+tens row, then add','Long div: bus stop left to right']},
+        questions:[
+          {id:'q11',text:'807 × 8 =',hint:'800×8=6,400. 7×8=56. Add together.',answer:'6,456',acceptedAnswers:['6456','6,456']},
+          {id:'q12',text:'2,000 ÷ 4 =',hint:'2000÷4. Think: 2÷4=0.5, so 2000÷4=500.',answer:'500',acceptedAnswers:['500']},
+          {id:'q13',text:'896 ÷ 7 =',hint:'7×100=700. 896−700=196. 7×28=196. So 100+28=128.',answer:'128',acceptedAnswers:['128']},
+          {id:'q14',text:'4,104 ÷ 9 =',hint:'9×400=3600. 4104−3600=504. 9×56=504. So 400+56=456.',answer:'456',acceptedAnswers:['456']},
+          {id:'q15',text:'3 × 8.9 =',hint:'3×9=27. 3×0.1=0.3. 27−0.3=26.7.',answer:'26.7',acceptedAnswers:['26.7']},
+        ]
+      },
+      {
+        id:'s7-4', title:'Fractions, Decimals & Percentages', icon:'💯',
+        color:'#E65100', bg:'#FFF3E0', xp:20,
+        brainBreak:'5 slow deep breaths. Breathe in 4 counts, hold 2, out 4. You\'re nearly done! 🧘',
+        recap:{...ARITHMETIC_RECAP.fractions, color:'#FFF3E0', textColor:'#E65100'},
+        reminder:{title:'FDP Quick Rules',points:['Decimal ÷ 10: move point left one place','Fraction−fraction: common denominator first','% of amount: 10%=÷10, build from there','Fraction of amount: ÷ denominator, × numerator']},
+        questions:[
+          {id:'q16',text:'47.65 + 51.783 =',hint:'Line up decimal points. 47.650 + 51.783. Add column by column.',answer:'99.433',acceptedAnswers:['99.433']},
+          {id:'q17',text:'326.8 ÷ 10 =',hint:'Dividing by 10: move decimal point one place left.',answer:'32.68',acceptedAnswers:['32.68']},
+          {id:'q18',text:'1/3 − 1/9 =',hint:'Convert 1/3 to 3/9. Then 3/9 − 1/9 = 2/9.',answer:'2/9',acceptedAnswers:['2/9']},
+          {id:'q19',text:'5% of 860 =',hint:'10% of 860=86. Half of 86=43.',answer:'43',acceptedAnswers:['43']},
+          {id:'q20',text:'3/8 × 240 =',hint:'240÷8=30. Then 30×3=90.',answer:'90',acceptedAnswers:['90']},
+        ]
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAPER 8 — 2024 KS2 Maths Paper 1: Arithmetic (Crown copyright 2024)
+  // ══════════════════════════════════════════════════════════════════════════
+  {
+    id:8, title:'2024 SATs — Paper 1', subtitle:'Arithmetic · No Calculator · Real Past Paper',
+    color:'#6A1B9A', colorTo:'#9C27B0', tagBg:'#EDE7F6', tagColor:'#4A148C',
+    icon:'📝', totalXP:80, year:2024, paper:1,
+    sections:[
+      {
+        id:'s8-1', title:'Addition & Subtraction', icon:'➕',
+        color:'#6A1B9A', bg:'#EDE7F6', xp:20,
+        recap:{...ARITHMETIC_RECAP.basic, color:'#EDE7F6', textColor:'#6A1B9A'},
+        reminder:{title:'2024 Paper 1 Rules',points:['30 minutes total','No calculator','Skip if stuck — come back later','Estimate first, then calculate','Show method for 2-mark questions']},
+        questions:[
+          {id:'q1',text:'689 + 38 =',hint:'Estimate: 690+40=730. Column add: 9+8=17 carry 1.',answer:'727',acceptedAnswers:['727']},
+          {id:'q2',text:'72 ÷ 3 =',hint:'3×20=60. 72−60=12. 3×4=12. Total: 24.',answer:'24',acceptedAnswers:['24']},
+          {id:'q3',text:'23 × 6 =',hint:'20×6=120. 3×6=18. Total: 138.',answer:'138',acceptedAnswers:['138']},
+          {id:'q4',text:'4,532 − 19 =',hint:'4532−20=4512. Then add back 1: 4513.',answer:'4,513',acceptedAnswers:['4513','4,513']},
+          {id:'q5',text:'9,171 − 530 =',hint:'Subtract hundreds then tens: 9171−500=8671, 8671−30=8641.',answer:'8,641',acceptedAnswers:['8641','8,641']},
+        ]
+      },
+      {
+        id:'s8-2', title:'Multiplication & Division', icon:'✖️',
+        color:'#1B5E20', bg:'#E8F5E9', xp:20,
+        brainBreak:'March on the spot counting to 20! Get that blood moving to your brain! 🏃',
+        recap:{...ARITHMETIC_RECAP.basic, color:'#E8F5E9', textColor:'#1B5E20'},
+        reminder:{title:'Multiplication Tips',points:['3 × 391: 3×400=1200, minus 3×9=27 → 1173','6,600÷6: 66÷6=11, so 6600÷6=1100','99×10×1: do ×10 first then ×1=990','9×752: 9×750=6750, 9×2=18, total 6768']},
+        questions:[
+          {id:'q6',text:'3 × 391 =',hint:'3×400=1200. Minus 3×9=27. So 1200−27=1173.',answer:'1,173',acceptedAnswers:['1173','1,173']},
+          {id:'q7',text:'6,600 ÷ 6 =',hint:'6600÷6: 6÷6=1, 60÷6=10, 660÷6=110, 6600÷6=1100.',answer:'1,100',acceptedAnswers:['1100','1,100']},
+          {id:'q8',text:'99 × 10 × 1 =',hint:'99×10=990. ×1 stays the same.',answer:'990',acceptedAnswers:['990']},
+          {id:'q9',text:'9 × 752 =',hint:'9×700=6300. 9×52=468. 6300+468=6768.',answer:'6,768',acceptedAnswers:['6768','6,768']},
+          {id:'q10',text:'640 ÷ 8 =',hint:'64÷8=8. So 640÷8=80.',answer:'80',acceptedAnswers:['80']},
+        ]
+      },
+      {
+        id:'s8-3', title:'Place Value & Powers', icon:'🔢',
+        color:'#C62828', bg:'#FFEBEE', xp:20,
+        brainBreak:'Stretch arms above head, count to 10. Roll shoulders 5 times each way. Ready? 💪',
+        recap:{...ARITHMETIC_RECAP.basic, color:'#FFEBEE', textColor:'#C62828'},
+        reminder:{title:'Place Value & Powers',points:['6,020,070 = 6,000,000 + ___ + 70 → find the gap','×1000: move decimal 3 places right','2 + 3³: do the power first (3³=27), then add 2','BODMAS: 90 − 56÷8 = 90−7 = 83']},
+        questions:[
+          {id:'q11',text:'6,020,070 = 6,000,000 + ___ + 70',hint:'6020070 − 6000000 − 70 = 20,000.',answer:'20,000',acceptedAnswers:['20000','20,000']},
+          {id:'q12',text:'2,671 × 1,000 =',hint:'Multiplying by 1000: move decimal 3 places right (add 3 zeros).',answer:'2,671,000',acceptedAnswers:['2671000','2,671,000']},
+          {id:'q13',text:'2 + 3³ =',hint:'3³ = 3×3×3 = 27. Then 2+27=29.',answer:'29',acceptedAnswers:['29']},
+          {id:'q14',text:'90 − 56 ÷ 8 =',hint:'BODMAS: ÷ before −. 56÷8=7. Then 90−7=83.',answer:'83',acceptedAnswers:['83']},
+          {id:'q15',text:'357 − 89 =',hint:'357−90=267, then +1=268.',answer:'268',acceptedAnswers:['268']},
+        ]
+      },
+      {
+        id:'s8-4', title:'Fractions, Decimals & Percentages', icon:'💯',
+        color:'#E65100', bg:'#FFF3E0', xp:20,
+        recap:{...ARITHMETIC_RECAP.fractions, color:'#FFF3E0', textColor:'#E65100'},
+        reminder:{title:'FDP Reminders',points:['5/12 + 1/3: convert 1/3=4/12, then add','2/3 + 4/5: LCD=15. 10/15+12/15=22/15','Percentages: 99% = 100%−1%','Fraction÷integer: multiply denominator']},
+        questions:[
+          {id:'q16',text:'5/12 + 1/3 =',hint:'1/3 = 4/12. Then 5/12 + 4/12 = 9/12 = 3/4.',answer:'3/4',acceptedAnswers:['3/4','9/12']},
+          {id:'q17',text:'15.5 ÷ 100 =',hint:'Dividing by 100: move decimal 2 places left.',answer:'0.155',acceptedAnswers:['0.155']},
+          {id:'q18',text:'99% of 600 =',hint:'100% = 600. 1% = 6. 99% = 600−6 = 594.',answer:'594',acceptedAnswers:['594']},
+          {id:'q19',text:'43% of 900 =',hint:'40%=360. 3%=27. 43%=360+27=387.',answer:'387',acceptedAnswers:['387']},
+          {id:'q20',text:'1/2 ÷ 3 =',hint:'Keep 1/2, Change to ×, Flip 3 to 1/3. So 1/2 × 1/3 = 1/6.',answer:'1/6',acceptedAnswers:['1/6']},
+        ]
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAPER 9 — 2023 KS2 Maths Paper 1: Arithmetic (Crown copyright 2023)
+  // ══════════════════════════════════════════════════════════════════════════
+  {
+    id:9, title:'2023 SATs — Paper 1', subtitle:'Arithmetic · No Calculator · Real Past Paper',
+    color:'#00695C', colorTo:'#00897B', tagBg:'#E0F2F1', tagColor:'#004D40',
+    icon:'📝', totalXP:80, year:2023, paper:1,
+    sections:[
+      {
+        id:'s9-1', title:'Mental Arithmetic', icon:'🧠',
+        color:'#00695C', bg:'#E0F2F1', xp:20,
+        recap:{...ARITHMETIC_RECAP.basic, color:'#E0F2F1', textColor:'#00695C'},
+        reminder:{title:'Mental Arithmetic Tips',points:['707−10: just change the tens digit','6138+456: add hundreds first, carry if needed','4×702: 4×700=2800, 4×2=8, total 2808','Missing number: 801−___=795 → 801−795=6']},
+        questions:[
+          {id:'q1',text:'707 − 10 =',hint:'Subtract 10: only the tens digit changes. 707−10=697.',answer:'697',acceptedAnswers:['697']},
+          {id:'q2',text:'6,138 + 456 =',hint:'6138+400=6538. 6538+56=6594.',answer:'6,594',acceptedAnswers:['6594','6,594']},
+          {id:'q3',text:'4 × 702 =',hint:'4×700=2800. 4×2=8. Total: 2808.',answer:'2,808',acceptedAnswers:['2808','2,808']},
+          {id:'q4',text:'2 × 4 × 30 =',hint:'2×4=8. Then 8×30=240.',answer:'240',acceptedAnswers:['240']},
+          {id:'q5',text:'801 − ___ = 795',hint:'801 − 795 = 6.',answer:'6',acceptedAnswers:['6']},
+        ]
+      },
+      {
+        id:'s9-2', title:'Multiplication, Division & Decimals', icon:'✖️',
+        color:'#1565C0', bg:'#E3F2FD', xp:20,
+        brainBreak:'5 jumping jacks then 5 slow shoulder rolls. Shake out your arms. Go! ⚡',
+        recap:{...ARITHMETIC_RECAP.basic, color:'#E3F2FD', textColor:'#1565C0'},
+        reminder:{title:'Calculation Tips',points:['10×96=960 (add one zero)','8×65: 8×60=480, 8×5=40, total 520','2800÷7: 28÷7=4, so 2800÷7=400','0.3÷10: move decimal one place left = 0.03']},
+        questions:[
+          {id:'q6',text:'10 × 96 =',hint:'Multiplying by 10: add a zero.',answer:'960',acceptedAnswers:['960']},
+          {id:'q7',text:'8 × 65 =',hint:'8×60=480. 8×5=40. 480+40=520.',answer:'520',acceptedAnswers:['520']},
+          {id:'q8',text:'2,800 ÷ 7 =',hint:'28÷7=4. So 280÷7=40, and 2800÷7=400.',answer:'400',acceptedAnswers:['400']},
+          {id:'q9',text:'0.3 ÷ 10 =',hint:'Dividing by 10: move decimal one place left. 0.3 becomes 0.03.',answer:'0.03',acceptedAnswers:['0.03']},
+          {id:'q10',text:'7.8 + 6.953 =',hint:'Line up decimal points: 7.800 + 6.953. Add column by column.',answer:'14.753',acceptedAnswers:['14.753']},
+        ]
+      },
+      {
+        id:'s9-3', title:'Fractions & Mixed Operations', icon:'➗',
+        color:'#880E4F', bg:'#FCE4EC', xp:20,
+        brainBreak:'Clap 20 times as fast as you can. Shake hands out. Go! 👏',
+        recap:{...ARITHMETIC_RECAP.fractions, color:'#FCE4EC', textColor:'#880E4F'},
+        reminder:{title:'Fraction Rules',points:['1/3 ÷ 6 = 1/18 (multiply denominator)','1/8 ÷ 3 = 1/24','70 + 48÷6: BODMAS — divide first!','3.2×12: 3×12=36, 0.2×12=2.4, total 38.4']},
+        questions:[
+          {id:'q11',text:'1/8 ÷ 3 =',hint:'Keep 1/8, multiply denominator by 3. Answer: 1/24.',answer:'1/24',acceptedAnswers:['1/24']},
+          {id:'q12',text:'70 + 48 ÷ 6 =',hint:'BODMAS: division first. 48÷6=8. Then 70+8=78.',answer:'78',acceptedAnswers:['78']},
+          {id:'q13',text:'3.2 × 12 =',hint:'3×12=36. 0.2×12=2.4. Total: 38.4.',answer:'38.4',acceptedAnswers:['38.4']},
+          {id:'q14',text:'95% of 180 =',hint:'100%=180. 5%=9. 95%=180−9=171.',answer:'171',acceptedAnswers:['171']},
+          {id:'q15',text:'0.4 × 37 =',hint:'4×37=148. So 0.4×37=14.8.',answer:'14.8',acceptedAnswers:['14.8']},
+        ]
+      },
+      {
+        id:'s9-4', title:'Percentages & Advanced Fractions', icon:'💯',
+        color:'#E65100', bg:'#FFF3E0', xp:20,
+        recap:{...ARITHMETIC_RECAP.percentages, color:'#FFF3E0', textColor:'#E65100'},
+        reminder:{title:'% and Fraction Reminders',points:['52% of 700: 50%=350, 2%=14 → 364','38% of 750: 40%−2% = 300−15 = 285','2/3 × 900: 900÷3=300, ×2=600','29.5−16.125: align decimals and subtract']},
+        questions:[
+          {id:'q16',text:'52% of 700 =',hint:'50%=350. 2%=14. 52%=350+14=364.',answer:'364',acceptedAnswers:['364']},
+          {id:'q17',text:'38% of 750 =',hint:'40%=300. 2%=15. 38% = 300−15=285.',answer:'285',acceptedAnswers:['285']},
+          {id:'q18',text:'2/3 × 900 =',hint:'900÷3=300. 300×2=600.',answer:'600',acceptedAnswers:['600']},
+          {id:'q19',text:'29.5 − 16.125 =',hint:'29.500 − 16.125. Align decimal points and subtract.',answer:'13.375',acceptedAnswers:['13.375']},
+          {id:'q20',text:'8,217 − 5,463 =',hint:'Estimate: 8200−5500=2700. Column subtraction.',answer:'2,754',acceptedAnswers:['2754','2,754']},
+        ]
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAPER 10 — 2022 KS2 Maths Paper 1: Arithmetic (Crown copyright 2022)
+  // ══════════════════════════════════════════════════════════════════════════
+  {
+    id:10, title:'2022 SATs — Paper 1', subtitle:'Arithmetic · No Calculator · Real Past Paper',
+    color:'#C62828', colorTo:'#E53935', tagBg:'#FFEBEE', tagColor:'#B71C1C',
+    icon:'📝', totalXP:80, year:2022, paper:1,
+    sections:[
+      {
+        id:'s10-1', title:'Basic Calculations', icon:'🔢',
+        color:'#C62828', bg:'#FFEBEE', xp:20,
+        recap:{...ARITHMETIC_RECAP.basic, color:'#FFEBEE', textColor:'#C62828'},
+        reminder:{title:'2022 Paper 1',points:['6155+501+649: add in stages','0 × anything = 0 always','Missing number: 10+___=302 → 302−10=292','2400÷2: 24÷2=12, so 2400÷2=1200']},
+        questions:[
+          {id:'q1',text:'6,155 + 501 + 649 =',hint:'6155+501=6656. Then 6656+649=7305.',answer:'7,305',acceptedAnswers:['7305','7,305']},
+          {id:'q2',text:'0 × 989 =',hint:'Zero times any number = 0.',answer:'0',acceptedAnswers:['0']},
+          {id:'q3',text:'10 + ___ = 302',hint:'302 − 10 = 292.',answer:'292',acceptedAnswers:['292']},
+          {id:'q4',text:'2,400 ÷ 2 =',hint:'24÷2=12. So 2400÷2=1200.',answer:'1,200',acceptedAnswers:['1200','1,200']},
+          {id:'q5',text:'___ + 70 = 485',hint:'485 − 70 = 415.',answer:'415',acceptedAnswers:['415']},
+        ]
+      },
+      {
+        id:'s10-2', title:'Multiplication & Division', icon:'✖️',
+        color:'#1565C0', bg:'#E3F2FD', xp:20,
+        brainBreak:'March to the nearest door and back 3 times. Quick as you can! 🚶',
+        recap:{...ARITHMETIC_RECAP.basic, color:'#E3F2FD', textColor:'#1565C0'},
+        reminder:{title:'Multiplication & Division',points:['240÷8: 24÷8=3, so 240÷8=30','840÷5: double both → 1680÷10=168','1010×10: just add a zero','560÷7: 56÷7=8, so 560÷7=80','596×7: 600×7=4200, minus 4×7=28 → 4172']},
+        questions:[
+          {id:'q6',text:'240 ÷ 8 =',hint:'24÷8=3. So 240÷8=30.',answer:'30',acceptedAnswers:['30']},
+          {id:'q7',text:'840 ÷ 5 =',hint:'Trick: double both numbers. 1680÷10=168.',answer:'168',acceptedAnswers:['168']},
+          {id:'q8',text:'1,010 × 10 =',hint:'1010×10: add a zero.',answer:'10,100',acceptedAnswers:['10100','10,100']},
+          {id:'q9',text:'560 ÷ 7 =',hint:'56÷7=8. So 560÷7=80.',answer:'80',acceptedAnswers:['80']},
+          {id:'q10',text:'596 × 7 =',hint:'600×7=4200. Minus 4×7=28. So 4200−28=4172.',answer:'4,172',acceptedAnswers:['4172','4,172']},
+        ]
+      },
+      {
+        id:'s10-3', title:'Decimals & Large Numbers', icon:'🔢',
+        color:'#1B5E20', bg:'#E8F5E9', xp:20,
+        brainBreak:'Close your eyes for 20 seconds. Breathe slowly. Let your mind rest. 🧘',
+        recap:{...ARITHMETIC_RECAP.basic, color:'#E8F5E9', textColor:'#1B5E20'},
+        reminder:{title:'Decimals Tips',points:['6.48+8.6: line up decimal points → 15.08','2.12÷10: move decimal left → 0.212','8−5.123: write as 8.000−5.123 = 2.877','13.05×1000: move decimal 3 right → 13050']},
+        questions:[
+          {id:'q11',text:'6.48 + 8.6 =',hint:'6.48 + 8.60. Line up decimal points and add.',answer:'15.08',acceptedAnswers:['15.08']},
+          {id:'q12',text:'2.12 ÷ 10 =',hint:'Dividing by 10: move decimal one place left.',answer:'0.212',acceptedAnswers:['0.212']},
+          {id:'q13',text:'8 − 5.123 =',hint:'Write as 8.000 − 5.123 = 2.877.',answer:'2.877',acceptedAnswers:['2.877']},
+          {id:'q14',text:'13.05 × 1,000 =',hint:'Multiplying by 1000: move decimal 3 places right.',answer:'13,050',acceptedAnswers:['13050','13,050']},
+          {id:'q15',text:'7,306 − 1,847 =',hint:'Estimate: 7300−1850=5450. Column subtraction.',answer:'5,459',acceptedAnswers:['5459','5,459']},
+        ]
+      },
+      {
+        id:'s10-4', title:'Fractions & Percentages', icon:'💯',
+        color:'#6A1B9A', bg:'#EDE7F6', xp:20,
+        recap:{...ARITHMETIC_RECAP.percentages, color:'#EDE7F6', textColor:'#6A1B9A'},
+        reminder:{title:'FDP Final Section',points:['7/10 of 30: 30÷10=3, ×7=21','1/8÷2 = 1/16 (double denominator)','15% of 3200: 10%=320, 5%=160, total 480','80% of 115: 8×115÷10 = 920÷10 = 92']},
+        questions:[
+          {id:'q16',text:'7/10 of 30 =',hint:'30 ÷ 10 = 3. Then 3 × 7 = 21.',answer:'21',acceptedAnswers:['21']},
+          {id:'q17',text:'1/8 ÷ 2 =',hint:'Keep 1/8, multiply denominator by 2: 1/16.',answer:'1/16',acceptedAnswers:['1/16']},
+          {id:'q18',text:'15% of 3,200 =',hint:'10%=320. 5%=160. 15%=320+160=480.',answer:'480',acceptedAnswers:['480']},
+          {id:'q19',text:'80% of 115 =',hint:'80%=8/10. 115÷10=11.5. ×8=92.',answer:'92',acceptedAnswers:['92']},
+          {id:'q20',text:'6 + 4 ÷ 2 =',hint:'BODMAS: ÷ before +. 4÷2=2. Then 6+2=8.',answer:'8',acceptedAnswers:['8']},
+        ]
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAPER 11 — 2025 Reasoning (Papers 2 & 3, text questions only)
+  // ══════════════════════════════════════════════════════════════════════════
+  {
+    id:11, title:'2025 SATs — Reasoning', subtitle:'Papers 2 & 3 · Text Questions · Real Past Paper',
+    color:'#1B5E20', colorTo:'#2E7D32', tagBg:'#E8F5E9', tagColor:'#1B5E20',
+    icon:'🧩', totalXP:90, year:2025, paper:'2+3',
+    sections:[
+      {
+        id:'s11-1', title:'Number & Calculation', icon:'🔢',
+        color:'#1B5E20', bg:'#E8F5E9', xp:30,
+        recap:{
+          emoji:'🧩', color:'#E8F5E9', textColor:'#1B5E20',
+          title:"Let's Recap: Reasoning Paper Tactics",
+          explanation:"Reasoning papers test whether you can APPLY maths, not just calculate. Read each question twice. Underline the key numbers. Draw diagrams if they help. Show your method for 2-mark questions — you can still get 1 mark even with a wrong final answer.",
+          examples:[
+            {emoji:'📖', title:'Read twice, then solve', text:'The question tells you EVERYTHING you need. If you feel stuck, re-read it. The information you need is always there — you just need to spot which maths to use.'},
+            {emoji:'📐', title:'Show your method', text:'For 2-mark questions, even if your final answer is wrong, you can get 1 mark for showing correct working. ALWAYS write something — never leave a 2-mark answer blank.'},
+            {emoji:'🧮', title:'Check your answer', text:'After getting an answer, ask: "Does this make sense?" If a school trip costs £780 for 12 pupils, each person should pay about £65 — not £6 or £650!'},
+          ],
+          keyRule:'Read carefully. Underline key numbers.\nShow your method on 2-mark questions.\nCheck your answer makes sense.',
+        },
+        reminder:{title:'Reasoning Tactics',points:['Read the question TWICE before starting','Underline the numbers you need to use','Show working for 2-mark questions','Check: does your answer make sense?']},
+        questions:[
+          {id:'q1',text:'(2025 P3, Q3) There were 15,961 people at a football game. Round this number to the nearest hundred.',hint:'Look at the tens digit (6). 6≥5 so round UP. 15,961 → 16,000.',answer:'16,000',acceptedAnswers:['16000','16,000']},
+          {id:'q2',text:'(2025 P3, Q4) Jack buys 2 kilograms of pears. He spends £3.28. What is the cost of one kilogram of pears?',hint:'£3.28 ÷ 2 = £1.64.',answer:'£1.64',acceptedAnswers:['1.64','£1.64']},
+          {id:'q3',text:'(2025 P3, Q5) Point P is at (5,8). It is translated 4 units right, then 6 units down, then 2 units left. What are the new coordinates?',hint:'Right+4: x=9. Down−6: y=2. Left−2: x=7. Final: (7,2).',answer:'(7,2)',acceptedAnswers:['(7,2)','7,2','7 2']},
+          {id:'q4',text:'(2025 P3, Q6) An empty truck weighs 2,250 kg. It is loaded with 8 boxes, each weighing 25 kg. What is the total mass?',hint:'8×25=200. Then 2250+200=2450.',answer:'2,450',acceptedAnswers:['2450','2,450','2450 kg','2,450 kg']},
+          {id:'q5',text:'(2025 P2, Q19) A school trip costs £780 for 12 pupils. For one pupil: travel = £27, food = £16. How much is the hotel cost for one pupil?',hint:'Per pupil total: £780÷12=£65. Hotel=65−27−16=£22.',answer:'£22',acceptedAnswers:['22','£22']},
+        ]
+      },
+      {
+        id:'s11-2', title:'Fractions, Decimals & Data', icon:'📊',
+        color:'#2E75B6', bg:'#EBF3FB', xp:30,
+        brainBreak:'Stand up, walk to another room and back. Take 3 deep breaths. Back in 60 seconds! 🚶',
+        recap:{
+          emoji:'📊', color:'#EBF3FB', textColor:'#2E75B6',
+          title:"Let's Recap: Data & Fractions in Context",
+          explanation:"Reasoning questions often combine topics. A question about fractions might also involve percentages. A data question might need a mean calculation. The key is identifying WHICH type of maths each part needs.",
+          examples:[
+            {emoji:'🥧', title:'Pie charts', text:'A pie chart section = degrees/360 × total. If cycling=72° and 200 surveyed: 72/360 = 1/5. So 1/5×200 = 40 children chose cycling.'},
+            {emoji:'📐', title:'Mixed number comparisons', text:'Which is greater: 1.4kg or 1 1/4 kg? Convert: 1 1/4 = 1.25. So 1.4 > 1.25. Difference = 0.15 kg.'},
+            {emoji:'🔢', title:'Prime number pairs', text:'Find prime pairs adding to 24. Both must be odd (since 2+22=24 but 22 not prime). Try: 5+19✓, 7+17✓, 11+13✓.'},
+          ],
+          keyRule:'Pie chart: degrees/360 × total = quantity\nPrime: only divisible by 1 and itself (2,3,5,7,11,13,17,19...)\nMixed numbers: convert to improper fractions to compare',
+        },
+        reminder:{title:'Data & Fraction Tips',points:['Pie chart: fraction = degrees÷360','Prime numbers start: 2,3,5,7,11,13,17,19,23...','Mixed number: whole×denominator + numerator','Mean = total ÷ count']},
+        questions:[
+          {id:'q6',text:'(2025 P2, Q17) A 4kg bag of rice costs £6. What is the cost of 500g?',hint:'500g = 1/8 of 4kg. So cost = £6÷8 = £0.75.',answer:'75p',acceptedAnswers:['75p','£0.75','0.75','75']},
+          {id:'q7',text:'(2025 P2, Q20) Sophie thinks of two prime numbers that add to 24. Write ALL different pairs she could use.',hint:'Both must be odd (2+22=24 but 22 not prime). Try: 5+19=24✓, 7+17=24✓, 11+13=24✓.',answer:'5 and 19, 7 and 17, 11 and 13',acceptedAnswers:['5 and 19, 7 and 17, 11 and 13','5+19, 7+17, 11+13','(5,19),(7,17),(11,13)','three pairs: 5&19, 7&17, 11&13']},
+          {id:'q8',text:'(2025 P2, Q22) A cuboid is 12cm long, 2cm wide and 1.5cm high. What is its volume?',hint:'Volume = l×w×h = 12×2×1.5 = 36 cm³.',answer:'36',acceptedAnswers:['36','36 cm3','36cm3','36 cm³']},
+          {id:'q9',text:'(2025 P2, Q23) The distance A to C is 24km. A to B is 3/4 of the distance A to C. What is the distance from B to C?',hint:'A to B = 3/4 × 24 = 18km. B to C = 24−18 = 6km.',answer:'6km',acceptedAnswers:['6','6 km','6km']},
+          {id:'q10',text:'(2025 P2, Q16) Box 1 has mass 1 1/4 kg. Box 2 has mass 1.4 kg. What is the difference in mass in kilograms?',hint:'1 1/4 = 1.25. Difference = 1.40−1.25 = 0.15 kg.',answer:'0.15',acceptedAnswers:['0.15','0.15 kg','0.15kg']},
+        ]
+      },
+      {
+        id:'s11-3', title:'Problem Solving', icon:'🎯',
+        color:'#6A1B9A', bg:'#EDE7F6', xp:30,
+        brainBreak:'Count backwards from 20 to 1 out loud — it resets your brain! Then keep going. 🔢',
+        recap:{
+          emoji:'🎯', color:'#EDE7F6', textColor:'#6A1B9A',
+          title:"Let's Recap: Multi-Step Problem Solving",
+          explanation:"The hardest SATs questions are multi-step — they need 2 or 3 calculations. The trick is to work out WHAT to calculate first, then do it step by step. Don't try to do it all in your head.",
+          examples:[
+            {emoji:'🚌', title:'Bus stop rounding up', text:'35 boxes × 48 packets = 1680. At 56/day: 1680÷56=30 days exactly. If it doesn\'t divide evenly, always round UP (you can\'t sell half a day\'s worth).'},
+            {emoji:'📦', title:'Factory production', text:'50 T-shirts per box × 250 boxes = 12,500. For 3,000 dresses ÷ 40 per box = 75 boxes exactly.'},
+            {emoji:'🎯', title:'Multi-digit puzzles', text:'2-digit multiple of 7 with digit 8: list multiples of 7 (7,14,21,28,35,42,49,56,63,70,77,84,91,98). Which have an 8? → 28, 84, 98.'},
+          ],
+          keyRule:'Multi-step: write each step separately.\nAlways check: does this answer make sense for the real-life context?\nPuzzles: be systematic — list all possibilities.',
+        },
+        reminder:{title:'Problem Solving Steps',points:['Write each step on a separate line','For word problems: underline key numbers','Factory/boxes: total ÷ per box = number of boxes','Multiples: list them out systematically']},
+        questions:[
+          {id:'q11',text:'(2025 P3, Q15) A factory puts 50 T-shirts in a box. How many T-shirts are in 250 boxes?',hint:'50 × 250 = 12,500.',answer:'12,500',acceptedAnswers:['12500','12,500']},
+          {id:'q12',text:'(2025 P3, Q15) The factory puts 40 dresses in a box. How many boxes are needed for 3,000 dresses?',hint:'3000 ÷ 40 = 75.',answer:'75',acceptedAnswers:['75','75 boxes']},
+          {id:'q13',text:'(2025 P3, Q17) A shop has 35 boxes, each with 48 packets of crisps. It sells 56 packets per day. How many days to sell all the crisps?',hint:'Total packets: 35×48=1,680. Days: 1680÷56=30.',answer:'30',acceptedAnswers:['30','30 days']},
+          {id:'q14',text:'(2025 P3, Q21) A number: it has 2 digits, is a multiple of 7, and one digit is 8. Write ALL possible numbers.',hint:'Multiples of 7 with a digit 8: 28 (2×7=14... 4×7=28✓), 84 (12×7=84✓), 98 (14×7=98✓).',answer:'28, 84, 98',acceptedAnswers:['28, 84, 98','28 84 98','28,84,98']},
+          {id:'q15',text:'(2025 P3, Q18) Convert 5.65 km to metres.',hint:'1 km = 1000 m. So 5.65 × 1000 = 5650 m.',answer:'5,650',acceptedAnswers:['5650','5,650','5650 m','5,650m']},
+        ]
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAPER 12 — 2024 Reasoning Paper 2 (text questions only)
+  // ══════════════════════════════════════════════════════════════════════════
+  {
+    id:12, title:'2024 SATs — Reasoning', subtitle:'Paper 2 · Text Questions · Real Past Paper',
+    color:'#E65100', colorTo:'#F57C00', tagBg:'#FFF3E0', tagColor:'#E65100',
+    icon:'🧩', totalXP:90, year:2024, paper:2,
+    sections:[
+      {
+        id:'s12-1', title:'Number Reasoning', icon:'🔢',
+        color:'#E65100', bg:'#FFF3E0', xp:30,
+        recap:{
+          emoji:'🔢', color:'#FFF3E0', textColor:'#E65100',
+          title:"Let's Recap: Number Reasoning",
+          explanation:"Reasoning about numbers means applying properties like 'prime', 'square', 'multiple', 'factor'. Know your key definitions cold and you can answer these questions quickly.",
+          examples:[
+            {emoji:'🔍', title:'Prime numbers', text:'A prime number is only divisible by 1 and itself. The first primes: 2, 3, 5, 7, 11, 13, 17, 19, 23. Note: 1 is NOT prime. 2 is the only even prime.'},
+            {emoji:'📦', title:'Multiples & factors', text:'Multiples of 4 and 5: any number in BOTH 4-times and 5-times tables. 20, 40, 60, 80... Common factors of 80 and 120: numbers that divide BOTH exactly. GCF = 40.'},
+            {emoji:'🔣', title:'Missing digits', text:'5_× 3 = 7_2. Try each digit 0-9 in the tens place until it works. 5_×3: try 54×3=162✗, 54×3=162✗. Systematic!'},
+          ],
+          keyRule:'Prime: divisible only by 1 and itself\nSquare: n×n (1,4,9,16,25,36,49,64,81,100...)\nCube: n×n×n (1,8,27,64,125...)\nMultiple: in the times table. Factor: divides exactly.',
+        },
+        reminder:{title:'Number Properties',points:['Primes: 2,3,5,7,11,13,17,19,23,29,31...','Squares: 1,4,9,16,25,36,49,64,81,100','Cubes: 1,8,27,64,125','Factors of n: numbers that divide n exactly']},
+        questions:[
+          {id:'q1',text:'(2024 P2, Q4) A sequence increases by the same amount each time: −11, ___, 1, 7, ___, 19. Write the two missing numbers.',hint:'From 1 to 7 is +6. So each step is +6. −11+6=−5. And 7+6=13.',answer:'-5 and 13',acceptedAnswers:['-5 and 13','-5, 13','missing: -5 and 13']},
+          {id:'q2',text:'(2024 P2, Q6) Olivia\'s number: it is greater than 236, less than 245, has 3 in the tens place, and is even. What is her number?',hint:'3 in tens place means 230s range. Even numbers between 236-244 with 3 in tens: 238.',answer:'238',acceptedAnswers:['238']},
+          {id:'q3',text:'(2024 P2, Q7) A box holds 40 packets of envelopes. Each packet holds 25 envelopes. How many envelopes in the box?',hint:'40 × 25 = 1,000.',answer:'1,000',acceptedAnswers:['1000','1,000']},
+          {id:'q4',text:'(2024 P2, Q10) Two of these have the same answer: 4÷10, 40÷10, 4÷100, 40÷100. Write the answer.',hint:'4÷10=0.4. 40÷100=0.4. Same answer!',answer:'0.4',acceptedAnswers:['0.4']},
+          {id:'q5',text:'(2024 P2, Q10) From this list: 15, 17, 19, 21, 23, 25 — circle the TWO prime numbers with a difference of 2.',hint:'Primes in list: 17✓, 19✓, 23✓. Which two primes differ by 2? 17 and 19.',answer:'17 and 19',acceptedAnswers:['17 and 19','17, 19','19 and 17']},
+        ]
+      },
+      {
+        id:'s12-2', title:'Algebra & Place Value', icon:'🔡',
+        color:'#1B3A6B', bg:'#EBF3FB', xp:30,
+        brainBreak:'Do 10 star jumps then walk around the room once. You\'re doing a REAL past paper! 🌟',
+        recap:{
+          emoji:'🔡', color:'#EBF3FB', textColor:'#1B3A6B',
+          title:"Let's Recap: Algebra & Place Value",
+          explanation:"For algebra questions, think of the letter as a mystery number and use inverse operations to find it. For place value, know each column's name and value precisely.",
+          examples:[
+            {emoji:'🔢', title:'3 × b − a = 2', text:'When a=13: 3b−13=2. Add 13 to both sides: 3b=15. Divide by 3: b=5. Check: 3×5−13=15−13=2 ✓'},
+            {emoji:'📍', title:'3.207 × 100 = ___ × 10', text:'3.207×100=320.7. So ___×10=320.7. Divide by 10: ___=32.07.'},
+            {emoji:'🏛️', title:'Place value in 9,658,214', text:'Read carefully: 5 represents 50,000 (fifty thousands). 9 represents 9,000,000 (nine millions). Don\'t confuse "digit" with "value"!'},
+          ],
+          keyRule:'Algebra: use inverse operations to isolate the letter.\nPlace value: Units, Tens, Hundreds, Thousands, Ten Thousands, Hundred Thousands, Millions.\n3.207 × 100 = 320.7',
+        },
+        reminder:{title:'Algebra Tips',points:['3b−a=2: substitute the given value, solve for the other','3.207×100=320.7. Then ___×10=320.7 → 32.07','In 9,658,214: the 5 is in the TEN-thousands place (=50,000)','The 9 is in the MILLIONS place (=9,000,000)']},
+        questions:[
+          {id:'q6',text:'(2024 P2, Q14) Three-quarters of a class vote for Sam. The other 7 pupils vote for Alex. How many pupils are in the class?',hint:'7 pupils = 1/4 of the class. So total = 7×4 = 28.',answer:'28',acceptedAnswers:['28','28 pupils']},
+          {id:'q7',text:'(2024 P2, Q15) 3.207 × 100 = ___ × 10. Write the missing number.',hint:'3.207×100=320.7. So ___×10=320.7. Divide both sides by 10.',answer:'32.07',acceptedAnswers:['32.07']},
+          {id:'q8',text:'(2024 P2, Q16) In 9,658,214, tick which is TRUE: "The digit 5 represents 50,000" OR "The value of the digit 9 is nine hundred thousands."',hint:'9,658,214: 9=millions, 6=hundred-thousands, 5=ten-thousands=50,000. So "digit 5=50,000" is TRUE.',answer:'The digit 5 represents 50,000',acceptedAnswers:['digit 5 represents 50000','50000','the digit 5 = 50,000','the first one','digit 5 is 50,000']},
+          {id:'q9',text:'(2024 P2, Q25) Find values for a and b so that 3 × b − a = 2. When a = 13, what is b?',hint:'3b − 13 = 2. Add 13: 3b = 15. Divide by 3: b = 5.',answer:'5',acceptedAnswers:['5','b=5']},
+          {id:'q10',text:'(2024 P2, Q9) Which two of these calculations have the same answer? 4÷10, 40÷10, 4÷100, 40÷100. What IS that answer?',hint:'4÷10=0.4. 40÷100=0.4. They are the same!',answer:'0.4',acceptedAnswers:['0.4']},
+        ]
+      },
+      {
+        id:'s12-3', title:'Time, Data & Problem Solving', icon:'⏱️',
+        color:'#880E4F', bg:'#FCE4EC', xp:30,
+        recap:{
+          emoji:'⏱️', color:'#FCE4EC', textColor:'#880E4F',
+          title:"Let's Recap: Time & Statistics",
+          explanation:"Time questions need careful counting — don't subtract times directly, count up instead. Statistics questions usually need a mean: add all values, divide by how many.",
+          examples:[
+            {emoji:'🕐', title:'Duration calculation', text:'Break: 10:15 to 10:30 = 15 minutes. Lunch: 12:40 to 1:30 = 50 minutes. Per day = 65 min. For 5 days = 325 min = 5 hours 25 minutes.'},
+            {emoji:'📊', title:'Mean calculation', text:'Distances: 1.8+2.4+3.2+1.6+4.5 = 13.5km. ÷5 = 2.7km. Mean = total ÷ how many.'},
+            {emoji:'🪑', title:'Seats problem', text:'880 filled at 7pm. At 8pm: 40 empty, so 1250−40=1210 filled. Difference = 1210−880=330 new seats filled between 7pm and 8pm.'},
+          ],
+          keyRule:'Duration: count up from start to end in steps\nMean = sum of all values ÷ how many values\nSeats/capacity: total − empty = filled',
+        },
+        reminder:{title:'Time & Statistics Tips',points:['Count UP for durations — never subtract directly','Mean: add all values, divide by count','Break: 10:15→10:30 = 15 min. Lunch: 12:40→1:30 = 50 min','Total per day = 65 min. For 5 days: 325 min = 5h 25min']},
+        questions:[
+          {id:'q11',text:'(2024 P2, Q20) School has break 10:15–10:30 and lunch 12:40–1:30 each day. What is the TOTAL break time in a 5-day week?',hint:'Break=15min, lunch=50min. Per day=65min. 5 days=325min=5h25min.',answer:'5 hours 25 minutes',acceptedAnswers:['5 hours 25 minutes','5h 25min','5h25min','325 minutes','5:25']},
+          {id:'q12',text:'(2024 P2, Q22) Five friends travel these distances to school: 1.8km, 2.4km, 3.2km, 1.6km, 4.5km. What is their mean distance?',hint:'Total: 1.8+2.4+3.2+1.6+4.5=13.5. Mean: 13.5÷5=2.7km.',answer:'2.7km',acceptedAnswers:['2.7','2.7 km','2.7km']},
+          {id:'q13',text:'(2024 P2, Q19) A hall has 1,250 seats. At 7pm, 880 are filled. At 8pm, there are 40 empty seats. How many seats were filled between 7pm and 8pm?',hint:'At 8pm: 1250−40=1210 filled. New: 1210−880=330.',answer:'330',acceptedAnswers:['330','330 seats']},
+          {id:'q14',text:'(2024 P2, Q27) Jar A has double the beads of Jar B. Olivia says: "25% of Jar A equals 50% of Jar B." Explain why she is correct.',hint:'If Jar B = n, then Jar A = 2n. 25% of 2n = 0.5n = 50% of n. ✓',answer:'Because 25% of double is the same as 50% of the original',acceptedAnswers:['25% of 2n = 0.5n = 50% of n','because jar A is double jar B','25% of double equals 50%','25% × 2 = 50%']},
+          {id:'q15',text:'(2024 P2, Q24) Match: 100 is a ___ number, 64 is a ___ number (cube), 60 is a common ___ of 4 and 5, 40 is a common ___ of 80 and 120. Fill in: square, cube, multiple, factor.',hint:'100=10² (square). 64=4³ (cube). 60=4×15=5×12 (common multiple). 40: 80÷40=2, 120÷40=3 (common factor).',answer:'100=square, 64=cube, 60=multiple, 40=factor',acceptedAnswers:['100 square 64 cube 60 multiple 40 factor','square cube multiple factor','100:square, 64:cube, 60:multiple, 40:factor']},
+        ]
+      },
+    ]
+  },
+];
+
+// Combined: merge PAST_PAPERS into PAPERS
+const PAPERS_13_14 = [
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAPER 13 — 2023 KS2 Maths Paper 2: Reasoning (Crown copyright 2023)
+  // ══════════════════════════════════════════════════════════════════════════
+  {
+    id:13, title:'2023 SATs — Reasoning', subtitle:'Paper 2 · Text Questions · Real Past Paper',
+    color:'#00695C', colorTo:'#00897B', tagBg:'#E0F2F1', tagColor:'#004D40',
+    icon:'🧩', totalXP:90, year:2023, paper:2,
+    sections:[
+      {
+        id:'s13-1', title:'Number & Sequences', icon:'🔢',
+        color:'#00695C', bg:'#E0F2F1', xp:30,
+        recap:{
+          emoji:'🔢', color:'#E0F2F1', textColor:'#00695C',
+          title:"Let's Recap: Number Sequences & Ordering",
+          explanation:"Sequence questions ask you to spot the pattern — the rule. Is it +something, −something, ×something? Once you find the rule, apply it. Ordering numbers with negatives needs a number line — further left = smaller.",
+          examples:[
+            {emoji:'🌡️', title:'Negative number ordering', text:'−10, −4, 1, 3, 6°C. On a number line −10 is furthest left (coldest). −4 is still below zero. 1, 3, 6 are above zero. Order: −10, −4, 1, 3, 6.'},
+            {emoji:'🔢', title:'Finding the rule', text:'75, 50, 25, ___, ___. The rule is −25 each time. So: 25−25=0, 0−25=−25. Next two: 0 and −25.'},
+            {emoji:'🧮', title:'Inverse operations', text:'"A number ÷3 = 72. What is the number?" Use inverse: 72×3=216. Always undo the last operation to find the original.'},
+          ],
+          keyRule:'Sequences: find the rule (difference between terms)\nNegatives: further from zero in the minus direction = smaller\nInverse: to find original, undo the operation (×3 → ÷3)',
+        },
+        reminder:{title:'Number Reminders',points:['Sequences: find the gap between terms first','Negative numbers: −10 < −4 < 0 < 1','Inverse: number ÷3=72 means number=72×3=216','Rounding to nearest 100: look at tens digit']},
+        questions:[
+          {id:'q1',text:'(2023 P2, Q2) Write these temperatures in order, starting with the lowest: 6°C, −4°C, 1°C, −10°C, 3°C',hint:'Negatives come first (they\'re below zero). More negative = lower. Order: −10, −4, 1, 3, 6.',answer:'-10, -4, 1, 3, 6',acceptedAnswers:['-10, -4, 1, 3, 6','-10 -4 1 3 6','−10°C, −4°C, 1°C, 3°C, 6°C']},
+          {id:'q2',text:'(2023 P2, Q7) A number sequence: 75, 50, 25, ___, ___. Write the next two numbers.',hint:'The rule is −25 each time. 25−25=0. 0−25=−25.',answer:'0 and -25',acceptedAnswers:['0 and -25','0, -25','0 -25','0 and negative 25']},
+          {id:'q3',text:'(2023 P2, Q8) In 2012 there were 24,372 schools in the UK. Round to the nearest hundred.',hint:'Look at the tens digit: 7. Since 7≥5, round UP. 24,372 → 24,400.',answer:'24,400',acceptedAnswers:['24400','24,400']},
+          {id:'q4',text:'(2023 P2, Q10) Ken thinks of a number. He divides it by 3. The answer is 72. What was his number?',hint:'Inverse: 72 × 3 = 216.',answer:'216',acceptedAnswers:['216']},
+          {id:'q5',text:'(2023 P2, Q11) Write the number that is one thousand more than 19,039. Then write the number that is one hundred less than 19,039.',hint:'1000 more: 19,039+1,000=20,039. 100 less: 19,039−100=18,939.',answer:'20,039 and 18,939',acceptedAnswers:['20039 and 18939','20,039 and 18,939','20039, 18939']},
+        ]
+      },
+      {
+        id:'s13-2', title:'Fractions, Money & Measures', icon:'💰',
+        color:'#880E4F', bg:'#FCE4EC', xp:30,
+        brainBreak:'March on the spot 30 seconds. Count your steps as you go! 🚶',
+        recap:{
+          emoji:'💰', color:'#FCE4EC', textColor:'#880E4F',
+          title:"Let's Recap: Fractions in Context",
+          explanation:"When fractions appear in real-life problems, the structure is always: find the whole, find the part, or find the fraction. Know which one is being asked.",
+          examples:[
+            {emoji:'🌸', title:'Flower shop problem', text:'4 boxes × 50 roses = 200 roses total. 200 ÷ 6 = 33 remainder 2. So 33 complete bunches. The remainder (2 roses) means you can\'t make a 34th full bunch.'},
+            {emoji:'🎟️', title:'Fractions of tickets', text:'Cinema: 1/20 are price A, 3/5 are price B. Convert 3/5 to 12/20. So A+B = 1/20+12/20 = 13/20. Price C = 1 − 13/20 = 7/20.'},
+            {emoji:'📊', title:'Pie chart %', text:'"Very important" = 100% − 12% − 41% = 47%. Then 47% of 1200 = 47/100 × 1200 = 564 pupils.'},
+          ],
+          keyRule:'Remainders: if remainder >0, you need +1 boxes/bundles/trips\nFraction of total: find 1 part then multiply\nPie chart: total percentages must add to 100%',
+        },
+        reminder:{title:'Fractions & Percentages',points:['Flower bunches: 200÷6=33 r2, so 33 bunches max','Fractions adding to 1: convert to same denominator','Pie chart: missing %=100−all others','% of amount: find 10% or 1%, then build']},
+        questions:[
+          {id:'q6',text:'(2023 P2, Q6) Kirsty buys 1 litre of apple juice for £1.39 and pays with a £5 note. How much change?',hint:'£5.00 − £1.39 = £3.61.',answer:'£3.61',acceptedAnswers:['3.61','£3.61','£3.61p']},
+          {id:'q7',text:'(2023 P2, Q13) 1/5 of a number is 22. What is the number?',hint:'If 1/5 = 22, then the whole number = 22×5 = 110.',answer:'110',acceptedAnswers:['110']},
+          {id:'q8',text:'(2023 P2, Q16) Rainfall rate was 2mm per hour from 6:30am to 9:00am. What was the total rainfall?',hint:'Duration: 6:30 to 9:00 = 2.5 hours. 2mm × 2.5 = 5mm.',answer:'5mm',acceptedAnswers:['5','5 mm','5mm']},
+          {id:'q9',text:'(2023 P2, Q17) A flower shop has 4 boxes of 50 roses. The manager makes bunches of 6. What is the greatest number of bunches?',hint:'Total: 4×50=200. 200÷6=33 remainder 2. So 33 complete bunches.',answer:'33',acceptedAnswers:['33','33 bunches']},
+          {id:'q10',text:'(2023 P2, Q19) 15,000 ÷ ___ = 75. Write the missing number.',hint:'Missing = 15,000 ÷ 75 = 200.',answer:'200',acceptedAnswers:['200']},
+        ]
+      },
+      {
+        id:'s13-3', title:'Algebra, Percentage & Problem Solving', icon:'🎯',
+        color:'#1B3A6B', bg:'#EBF3FB', xp:30,
+        recap:{
+          emoji:'🎯', color:'#EBF3FB', textColor:'#1B3A6B',
+          title:"Let's Recap: Formula Problems",
+          explanation:"Some SATs questions give you a formula to use. Just substitute the numbers in and calculate carefully. Go step by step — don't try to do it all at once.",
+          examples:[
+            {emoji:'👶', title:'Mass formula', text:'mass = 2 × (age + 5). For age=4: mass = 2×(4+5) = 2×9 = 18kg. For mass=16: 16=2×(age+5) → 8=age+5 → age=3 years.'},
+            {emoji:'📦', title:'Paper sheets', text:'500 sheets in large, 25 in small. 500÷25=20 small packs. Mass of large=2.4kg=2400g. Per sheet: 2400÷500=4.8g.'},
+            {emoji:'📊', title:'Cereal percentage', text:'Small box=650g. Large=650×1.2=780g. Portions: 780÷40=19.5 → 19 full portions.'},
+          ],
+          keyRule:'Formulae: substitute given values, work step by step\nCereal large box = small × 1.2 (for 20% more)\nDivision remainder: floor down for "full portions"',
+        },
+        reminder:{title:'Problem Solving Tips',points:['Formula: replace letters with numbers','Brackets first in formulae','% more: × 1.2 for 20% more','Full portions: round DOWN after dividing']},
+        questions:[
+          {id:'q11',text:'(2023 P2, Q18) Cinema tickets: 1/20 are price A, 3/5 are price B. What fraction are price C?',hint:'3/5 = 12/20. A+B = 1/20+12/20 = 13/20. C = 1−13/20 = 7/20.',answer:'7/20',acceptedAnswers:['7/20']},
+          {id:'q12',text:'(2023 P2, Q23) A small box has 650g cereal. A large box has 20% more. Each portion = 40g. How many full portions in the large box?',hint:'Large box: 650×1.2=780g. 780÷40=19.5 → 19 full portions.',answer:'19',acceptedAnswers:['19','19 portions']},
+          {id:'q13',text:'(2023 P2, Q24) 1,200 pupils surveyed. "Not important"=12%, "Quite important"=41%. How many answered "Very important"?',hint:'"Very important" = 100−12−41=47%. 47% of 1200: 10%=120, 40%=480, 7%=84. Total=47×12=564.',answer:'564',acceptedAnswers:['564','564 pupils']},
+          {id:'q14',text:'(2023 P2, Q25) A large pack of paper has 500 sheets. Mass = 2.4kg. What is the mass of ONE sheet in grams?',hint:'2.4kg = 2400g. 2400÷500=4.8g.',answer:'4.8g',acceptedAnswers:['4.8','4.8 g','4.8g']},
+          {id:'q15',text:'(2023 P2, Q26) Formula: mass = 2×(age+5). Stefan\'s sister is 4 years old. Estimate her mass in kg.',hint:'mass = 2×(4+5) = 2×9 = 18kg.',answer:'18kg',acceptedAnswers:['18','18 kg','18kg']},
+        ]
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // PAPER 14 — 2022 KS2 Maths Paper 2: Reasoning (Crown copyright 2022)
+  // ══════════════════════════════════════════════════════════════════════════
+  {
+    id:14, title:'2022 SATs — Reasoning', subtitle:'Paper 2 · Text Questions · Real Past Paper',
+    color:'#4A148C', colorTo:'#6A1B9A', tagBg:'#EDE7F6', tagColor:'#4A148C',
+    icon:'🧩', totalXP:90, year:2022, paper:2,
+    sections:[
+      {
+        id:'s14-1', title:'Place Value & Measures', icon:'🔢',
+        color:'#4A148C', bg:'#EDE7F6', xp:30,
+        recap:{
+          emoji:'🔢', color:'#EDE7F6', textColor:'#4A148C',
+          title:"Let's Recap: Place Value & Measures",
+          explanation:"Place value questions test precision. Read every digit carefully — a misplaced comma or wrong column costs the mark. Measures conversions: always check units (kg→g ×1000, litres→ml ×1000, tonnes→kg ×1000).",
+          examples:[
+            {emoji:'🔢', title:'Greatest number', text:'"Circle the greatest: 9,206,499 or 9,215,300?" Start from the left digit. Both start with 9,2... Next: 9,206 vs 9,215. 215 > 206. So 9,215,300 is greatest.'},
+            {emoji:'⚖️', title:'Ordering masses', text:'1.4kg, 1500g, 2kg, 300g. Convert all to grams: 1400g, 1500g, 2000g, 300g. Order heaviest: 2000, 1500, 1400, 300.'},
+            {emoji:'🚛', title:'Tonnes to kg', text:'2.3 tonnes = 2.3 × 1000 = 2,300 kg. "Milli" means thousandth, "kilo" means thousand.'},
+          ],
+          keyRule:'Greatest: compare digit by digit from left\nMasses: convert all to same unit before ordering\n1 tonne = 1,000 kg | 1 kg = 1,000 g | 1 litre = 1,000 ml',
+        },
+        reminder:{title:'Place Value & Conversions',points:['Tonnes to kg: ×1000','Ordering: convert all to same unit first','Missing number: 400,000+___+70=430,070 → what fills the gap?','Tables: 40 people ÷ 8 per table = 5 tables']},
+        questions:[
+          {id:'q1',text:'(2022 P2, Q1) Which is the greatest: 9,206,499  9,215,300  9,206,504  9,215,298  9,206,909?',hint:'Compare digit by digit. All start 9,2... Then 9,206 vs 9,215. 215 > 206, so 9,215,300 or 9,215,298. Then 9,215,300 > 9,215,298.',answer:'9,215,300',acceptedAnswers:['9215300','9,215,300']},
+          {id:'q2',text:'(2022 P2, Q2) One table seats 8 people. How many tables are needed to seat 40 people?',hint:'40 ÷ 8 = 5.',answer:'5',acceptedAnswers:['5','5 tables']},
+          {id:'q3',text:'(2022 P2, Q3) 400,000 + ___ + 70 = 430,070. Write the missing number.',hint:'430,070 − 400,000 − 70 = 30,000.',answer:'30,000',acceptedAnswers:['30000','30,000']},
+          {id:'q4',text:'(2022 P2, Q5) A truck carries 2.3 tonnes. How many kilograms is that?',hint:'1 tonne = 1,000 kg. 2.3 × 1,000 = 2,300 kg.',answer:'2,300',acceptedAnswers:['2300','2,300','2300 kg','2,300kg']},
+          {id:'q5',text:'(2022 P2, Q12) Order these masses from heaviest: 1.4kg, 1500g, 2kg, 300g.',hint:'Convert: 1400g, 1500g, 2000g, 300g. Heaviest first: 2000, 1500, 1400, 300.',answer:'2kg, 1500g, 1.4kg, 300g',acceptedAnswers:['2kg, 1500g, 1.4kg, 300g','2 kg, 1500g, 1.4kg, 300g','2000g 1500g 1400g 300g']},
+        ]
+      },
+      {
+        id:'s14-2', title:'Fractions & Equations', icon:'➗',
+        color:'#1565C0', bg:'#E3F2FD', xp:30,
+        brainBreak:'Shake out both hands for 10 seconds — your brain needs blood flow! Then keep going 💪',
+        recap:{
+          emoji:'➗', color:'#E3F2FD', textColor:'#1565C0',
+          title:"Let's Recap: Fractions & Proportion",
+          explanation:"Fractions questions in SATs reasoning often involve finding a fraction of a race, journey or mixture — or comparing fractions with symbols. The key is always finding the whole first.",
+          examples:[
+            {emoji:'🏊', title:'Race fractions', text:'Swim=1/10, run=3/10 of total distance. Bike = 1 − 1/10 − 3/10 = 10/10 − 4/10 = 6/10 = 3/5.'},
+            {emoji:'🔢', title:'Equivalent fractions', text:'3/10 = ?/20. Multiply both by 2: 6/20. Or: 12/4 = ?/15: ×(15/4)... easier to simplify. 12/4=3/1. So 3×15/15=45/15... use cross-multiply.'},
+            {emoji:'🎨', title:'Green paint proportion', text:'750ml blue used. Original ratio: 250ml blue to 1150ml yellow. 750÷250=3. So ×3 everything: 750ml blue + 3450ml yellow = 4200ml total green paint.'},
+          ],
+          keyRule:'Journey fractions: whole−all other parts=remaining part\nProportion: find the scale factor (÷ original amount), then × everything\nWrite missing values: find what both sides equal',
+        },
+        reminder:{title:'Fractions Tips',points:['Race/journey: remaining fraction = 1 − all others','Proportions: find multiplier first, then scale all amounts','Improper to mixed: 19/8 = 2 r3 = 2 3/8','Equivalent: ×same number top and bottom']},
+        questions:[
+          {id:'q6',text:'(2022 P2, Q7) A race: swim=1/10, run=3/10 of total. What fraction is the bicycle ride?',hint:'1 − 1/10 − 3/10 = 10/10 − 4/10 = 6/10 = 3/5.',answer:'6/10',acceptedAnswers:['6/10','3/5','6/10 or 3/5']},
+          {id:'q7',text:'(2022 P2, Q8) Which improper fraction equals 2 3/8? Choose from: 5/8, 14/8, 19/8, 23/8, 26/8.',hint:'2 3/8: whole × denom + num = 2×8+3 = 19. So 19/8.',answer:'19/8',acceptedAnswers:['19/8']},
+          {id:'q8',text:'(2022 P2, Q11) Write missing values: 3/___ = 10/20. What fills the blank?',hint:'10/20 = 1/2. So 3/___=1/2. Bottom must be 6.',answer:'6',acceptedAnswers:['6']},
+          {id:'q9',text:'(2022 P2, Q14) A 850ml bottle makes 17 drinks. How many ml of squash per drink?',hint:'850 ÷ 17 = 50ml.',answer:'50ml',acceptedAnswers:['50','50 ml','50ml']},
+          {id:'q10',text:'(2022 P2, Q17) 6 divides into 40 with remainder 4. Write ONE other number that divides into 40 with remainder 4.',hint:'Remainder 4 means: 40−4=36. Find other factors of 36 that are >4. 36÷8=4r4 ✓ So 8 works. Also: 36÷12=3r0... try 8, 16, 32.',answer:'8',acceptedAnswers:['8','16','32']},
+        ]
+      },
+      {
+        id:'s14-3', title:'Multi-Step Problems', icon:'🎯',
+        color:'#C62828', bg:'#FFEBEE', xp:30,
+        recap:{
+          emoji:'🎯', color:'#FFEBEE', textColor:'#C62828',
+          title:"Let's Recap: Multi-Step Word Problems",
+          explanation:"The hardest reasoning questions combine several steps. The secret: break them into individual mini-questions. Solve each one, then use that answer for the next step.",
+          examples:[
+            {emoji:'🅿️', title:'Car park', text:'Level 1: 800 total, 268 empty → 800−268=532 cars. Level 2: 800 total, 511 empty → 800−511=289 cars. Total cars = 532+289 = 821.'},
+            {emoji:'💃', title:'Dance school', text:'Age 7−12: 15 classes × 16 pupils = 240. Age 13−18: 10 classes × 18 pupils = 180. Total = 420. Spare places = 432−420 = 12.'},
+            {emoji:'🎨', title:'Green paint proportion', text:'Uses 750ml blue (original 250ml). Factor = 750÷250 = 3. Yellow needed = 1150×3 = 3450ml. Total green = 750+3450 = 4200ml.'},
+          ],
+          keyRule:'Multi-step: work through each calculation separately\nWrite each intermediate answer before moving on\nCheck: does the final answer make sense for the question?',
+        },
+        reminder:{title:'Multi-Step Tips',points:['Car park: cars = total spaces − empty spaces','Dance school: total pupils = classes × per class','Write intermediate answers as you go','Paint: find scale factor ×, then multiply all amounts']},
+        questions:[
+          {id:'q11',text:'(2022 P2, Q18) Car park: Level 1 has 800 spaces, 268 empty. Level 2 has 800 spaces, 511 empty. How many cars total?',hint:'Level 1 cars: 800−268=532. Level 2 cars: 800−511=289. Total: 532+289=821.',answer:'821',acceptedAnswers:['821','821 cars']},
+          {id:'q12',text:'(2022 P2, Q20) Dance school has 432 places. Ages 7−12: 15 classes × 16 pupils. Ages 13−18: 10 classes × 18 pupils. How many MORE pupils can join?',hint:'7-12: 15×16=240. 13-18: 10×18=180. Total=420. Spare: 432−420=12.',answer:'12',acceptedAnswers:['12','12 pupils']},
+          {id:'q13',text:'(2022 P2, Q22) Green paint recipe: 250ml blue + 1150ml yellow. Stefan uses 750ml blue. How much green paint does he make in total?',hint:'750÷250=3 (scale factor). Yellow: 1150×3=3450ml. Total green: 750+3450=4200ml.',answer:'4,200ml',acceptedAnswers:['4200','4200 ml','4,200ml','4200ml']},
+          {id:'q14',text:'(2022 P2, Q23) Adam\'s bag weighs 1.25kg. He removes a banana: now 1.1kg. He removes an orange: now 920g. How much MORE does the orange weigh than the banana?',hint:'Banana: 1.25kg−1.1kg=0.15kg=150g. Orange: 1.1kg−0.92kg=0.18kg=180g. Difference: 180−150=30g.',answer:'30g',acceptedAnswers:['30','30 g','30g']},
+          {id:'q15',text:'(2022 P2, Q5) Emma has a 5 litre bag of compost. She uses 2.75 litres. How much is left?',hint:'5 − 2.75 = 2.25 litres.',answer:'2.25 litres',acceptedAnswers:['2.25','2.25 litres','2.25l','2.25L']},
+        ]
+      },
+    ]
+  },
+];
+
+const ALL_PAPERS = PAPERS.concat(PAST_PAPERS).concat(PAPERS_13_14);
+
+// ══════════════════════════════════════════════════════════════════════════════
+// APP
+// ══════════════════════════════════════════════════════════════════════════════
+
+function App() {
+  const [screen, setScreen]       = React.useState('home');
+  const [activeTab, setActiveTab] = React.useState('papers');
+  const [paper, setPaper]         = React.useState(null);
+  const [section, setSection]     = React.useState(null);
+  const [qIdx, setQIdx]           = React.useState(0);
+  const [input, setInput]         = React.useState('');
+  const [feedback, setFeedback]   = React.useState(null);
+  const [progress, setProgress]   = React.useState({});
+  const [totalXP, setTotalXP]     = React.useState(0);
+  const [toast, setToast]         = React.useState(null);
+  const [paperResult, setPaperResult] = React.useState(null);
+  const [screenerStep, setScreenerStep] = React.useState(0);
+  const [screenerAnswers, setScreenerAnswers] = React.useState(
+    DOMAINS.map(() => [null,null,null,null,null])
+  );
+  const [lowStim, setLowStim]     = React.useState(false);
+  const [largeTxt, setLargeTxt]   = React.useState(false);
+  const [shareModal, setShareModal] = React.useState(null);
+  const [streak, setStreak]       = React.useState(() => {
+    try {
+      const s = JSON.parse(sessionStorage.getItem('sq_streak')||'{}');
+      const today = new Date().toDateString();
+      return { count: s.date===today ? (s.count||0) : (s.date ? s.count||1 : 0), date: today };
+    } catch(e) { return {count:0,date:''}; }
+  });
+  const inputRef = React.useRef(null);
+  const answersRef = React.useRef([]);
+
+  React.useEffect(() => {
+    document.body.classList.toggle('low-stim', lowStim);
+    document.body.classList.toggle('large-text', largeTxt);
+  }, [lowStim, largeTxt]);
+
+  React.useEffect(() => {
+    try { sessionStorage.setItem('sq_streak', JSON.stringify(streak)); } catch(e) {}
+  }, [streak]);
+
+  const showToast = React.useCallback(msg => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2000);
+  }, []);
+
+  const goHome = () => { setScreen('home'); setPaper(null); setSection(null); setFeedback(null); setInput(''); };
+  const openPaper = (p) => { setPaper(p); setScreen('paper'); };
+  const openSection = (sec) => {
+    answersRef.current = [];
+    setSection(sec); setQIdx(0); setInput(''); setFeedback(null);
+    setScreen('recap');
+  };
+  const startQuestions = () => { setScreen('section'); setTimeout(() => inputRef.current?.focus(), 200); };
+  const submitAnswer = () => {
+    if (!input.trim()) return;
+    const q = section.questions[qIdx];
+    const ok = check(input, q);
+    answersRef.current = [...answersRef.current, { ok, input }];
+    setFeedback(ok ? 'ok' : 'bad');
+  };
+  const nextQuestion = () => {
+    if (qIdx < section.questions.length - 1) {
+      setQIdx(qIdx+1); setInput(''); setFeedback(null);
+      setTimeout(() => inputRef.current?.focus(), 100);
+    } else {
+      const correct = answersRef.current.filter(a => a.ok).length;
+      const total   = section.questions.length;
+      const xp      = Math.round(section.xp * (correct/total));
+      setTotalXP(prev => prev + xp);
+      showToast(`+${xp} XP ⭐`);
+      setProgress(prev => {
+        const p = { ...(prev[paper.id] || {done:new Set(),scores:{}}) };
+        p.done = new Set([...p.done, section.id]);
+        p.scores = { ...p.scores, [section.id]: {correct,total,xp} };
+        return { ...prev, [paper.id]: p };
+      });
+      if (section.brainBreak) setScreen('brain-break');
+      else setScreen('sec-done');
+    }
+  };
+  const afterBreak = () => setScreen('sec-done');
+  const continueFromSection = () => {
+    const idx = paper.sections.indexOf(section);
+    const rem = paper.sections.filter((_,i) => i>idx);
+    if (rem.length > 0) { openSection(rem[0]); }
+    else {
+      const prog = progress[paper.id] || {};
+      const scores = Object.values(prog.scores || {});
+      const tc = scores.reduce((a,s) => a+s.correct, 0);
+      const tt = scores.reduce((a,s) => a+s.total, 0);
+      const txp= scores.reduce((a,s) => a+s.xp, 0);
+      const pct= Math.round(tc/tt*100);
+      const lines = paper.sections.map(sec => {
+        const sc = prog.scores?.[sec.id];
+        return sc ? `  ${sec.title}: ${sc.correct}/${sc.total} (${Math.round(sc.correct/sc.total*100)}%) +${sc.xp}XP` : `  ${sec.title}: not attempted`;
+      }).join('\n');
+      const shareText = `=== SATs Quest Results ===\nPaper: ${paper.title}\nDate: ${new Date().toLocaleDateString('en-GB')}\n\nScore: ${tc}/${tt} (${pct}%)\nXP: ${txp}\n\nSections:\n${lines}\n=========================`;
+      setStreak(s => { const today=new Date().toDateString(); return {count:s.date===today?s.count:s.count+1,date:today}; });
+      setPaperResult({tc,tt,txp,shareText});
+      setScreen('paper-done');
+    }
+  };
+
+  const getPaperProg = (p) => {
+    const prog = progress[p.id];
+    if (!prog) return 0;
+    return prog.done.size / p.sections.length;
+  };
+  const secScore = (sec) => progress[paper?.id]?.scores?.[sec.id];
+  const secDone  = (sec) => progress[paper?.id]?.done?.has(sec.id);
+  const stars    = (pct) => pct>=90?3:pct>=60?2:pct>=30?1:0;
+
+  // Screener helpers
+  const setAnswer = (di,qi,val) => setScreenerAnswers(prev => prev.map((d,i) => i===di ? d.map((v,j) => j===qi?val:v) : d));
+  const domainComplete = (di) => screenerAnswers[di].every(v => v!==null);
+  const domainScore    = (di) => screenerAnswers[di].reduce((a,v) => a+(v||0), 0);
+
+  const copyShare = (text) => {
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>showToast('Copied! ✓'));
+    else { const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('Copied! ✓'); }
+  };
+
+  const showNav = ['home','screener-intro','screener-domain','screener-results'].includes(screen);
+
+  // Paper accent colours for new theme
+  const ACCENTS = [
+    'linear-gradient(90deg,#22D3EE,#A78BFA)',
+    'linear-gradient(90deg,#A78BFA,#F472B6)',
+    'linear-gradient(90deg,#4ADE80,#22D3EE)',
+    'linear-gradient(90deg,#FCD34D,#4ADE80)',
+    'linear-gradient(90deg,#FB923C,#F472B6)',
+    'linear-gradient(90deg,#F472B6,#A78BFA)',
+    'linear-gradient(90deg,#22D3EE,#4ADE80)',
+    'linear-gradient(90deg,#A78BFA,#22D3EE)',
+    'linear-gradient(90deg,#4ADE80,#A78BFA)',
+    'linear-gradient(90deg,#FB923C,#FCD34D)',
+    'linear-gradient(90deg,#22D3EE,#F472B6)',
+    'linear-gradient(90deg,#FCD34D,#22D3EE)',
+    'linear-gradient(90deg,#4ADE80,#FB923C)',
+    'linear-gradient(90deg,#A78BFA,#FB923C)',
+  ];
+  const CYAN_VARS = ['--cyan','--purple','--green','--orange','--pink','--yellow'];
+  const getSectionColor = (sec) => sec.color || 'var(--cyan)';
+  const getSectionGlow  = (sec) => {
+    const c = sec.color || '';
+    if (c.includes('1B5E')) return 'var(--glow-green)';
+    if (c.includes('6A1B')) return 'var(--glow-purple)';
+    if (c.includes('E650') || c.includes('C628')) return 'var(--glow-orange)';
+    return 'var(--glow-cyan)';
+  };
+
+  const PaperCard = ({p, isPast}) => {
+    const prog = getPaperProg(p);
+    const accent = ACCENTS[(p.id-1) % ACCENTS.length];
+    return (
+      <div className="pcard" style={{'--card-accent':accent}} onClick={()=>openPaper(p)}>
+        <div className="pcard-num">
+          <span>{isPast ? `${p.year} · Paper ${p.paper}` : `Paper ${p.id}`}</span>
+          {isPast && <span className="real-badge">REAL SATs</span>}
+        </div>
+        <div className="pcard-title">{p.icon} {p.title}</div>
+        <div className="pcard-tags">
+          {p.subtitle.split(' · ').slice(0,3).map(t => (
+            <span key={t} className="ptag" style={{background:p.tagBg||'rgba(34,211,238,.1)',borderColor:p.tagColor||'rgba(34,211,238,.3)',color:p.tagColor||'var(--cyan)'}}>{t}</span>
+          ))}
+        </div>
+        <div className="pcard-meta">
+          <span className="pcard-qs">{p.sections.reduce((a,s)=>a+s.questions.length,0)} questions</span>
+          <span className="pcard-xp">⭐ {p.totalXP} XP</span>
+        </div>
+        {prog > 0 && (
+          <div className="pcard-prog">
+            <div className="pcard-pct">{Math.round(prog*100)}% done</div>
+            <div className="prog-track"><div className="prog-fill" style={{width:`${prog*100}%`,background:accent}}/></div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div style={{paddingBottom: showNav ? 60 : 0}}>
+
+      {/* TOP BAR */}
+      <div className="topbar">
+        <div className="topbar-logo" onClick={()=>{goHome();setActiveTab('papers');}}>
+          🚀 SATs<span>Quest</span>
+        </div>
+        <div className="topbar-right">
+          {streak.count > 0 && (
+            <div className="streak-pill">🔥 {streak.count}</div>
+          )}
+          <div className="xp-pill">⭐ {totalXP}</div>
+        </div>
+      </div>
+
+      {/* ACCESSIBILITY BAR */}
+      <div className="a11y-bar">
+        <span className="a11y-label">Accessibility</span>
+        <button className={`a11y-btn${lowStim?' on':''}`} onClick={()=>setLowStim(s=>!s)}>
+          {lowStim ? '🎨 Normal colours' : '🌫 Low stimulation'}
+        </button>
+        <button className={`a11y-btn${largeTxt?' on':''}`} onClick={()=>setLargeTxt(s=>!s)}>
+          {largeTxt ? 'Aa Smaller text' : 'Aa Larger text'}
+        </button>
+      </div>
+
+      {toast && <div className="xp-toast">{toast}</div>}
+
+      {/* SHARE MODAL */}
+      {shareModal && (
+        <div className="modal-backdrop" onClick={()=>setShareModal(null)}>
+          <div className="modal-box" onClick={e=>e.stopPropagation()}>
+            <h3>📋 Share Results</h3>
+            <p style={{fontSize:13,color:'var(--txt-dim)',marginBottom:12}}>Copy this summary for a parent, teacher or SENCO:</p>
+            <div className="share-text">{shareModal.text}</div>
+            <div className="modal-btns">
+              <button className="modal-btn" style={{background:'var(--cyan)',color:'#000'}} onClick={()=>copyShare(shareModal.text)}>Copy to clipboard</button>
+              <button className="modal-btn" style={{background:'rgba(255,255,255,.08)',color:'var(--txt)'}} onClick={()=>setShareModal(null)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* BOTTOM NAV */}
+      {showNav && (
+        <div className="bottom-nav">
+          {[{id:'papers',icon:'🚀',label:'Launch Pad'},{id:'screener',icon:'🧠',label:'My Profile'}].map(tab=>(
+            <button key={tab.id} className={`nav-btn${activeTab===tab.id?' active':''}`}
+              onClick={()=>{setActiveTab(tab.id);setScreen(tab.id==='screener'?'screener-intro':'home');}}>
+              <span className="ni">{tab.icon}</span>
+              <span className="nl">{tab.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* ══ HOME ══ */}
+      {screen==='home' && (
+        <div className="page">
+          <div className="hero-band">
+            <div className="hero-badge">🧠 Designed for ADHD Brains</div>
+            <h1 className="hero-title">Your SATs Mission Starts Here</h1>
+            <p className="hero-sub">Self-paced practice built for how YOUR brain works. Short missions. Instant XP. Real past papers.</p>
+            <div className="hero-stats">
+              {[['14','Missions'],['234','Questions'],['★ Open','Government Licence'],['10min','Sessions']].map(([n,l])=>(
+                <div className="hero-stat" key={l}><div className="n">{n}</div><div className="l">{l}</div></div>
+              ))}
+            </div>
+          </div>
+
+          <div className="nudge-card" onClick={()=>{setActiveTab('screener');setScreen('screener-intro');}}>
+            <span className="nudge-icon">🧠</span>
+            <div>
+              <div className="nudge-title">Discover your Sensory Profile →</div>
+              <div className="nudge-sub">5 minutes · tells you exactly how to set up for revision success</div>
+            </div>
+          </div>
+
+          <div className="how-chips">
+            {[['📖','Recap First','Quick topic briefing before every mission'],['⭐','Earn XP','Points for every correct answer'],['⚡','Brain Breaks','Physical resets built in'],['🎯','Real Papers','Official 2022–2025 SATs included']].map(([ic,t,p])=>(
+              <div className="chip" key={t}><span className="chip-icon">{ic}</span><div className="chip-text"><h4>{t}</h4><p>{p}</p></div></div>
+            ))}
+          </div>
+
+          <div className="sec-label">TOPIC MISSIONS</div>
+          <div className="sec-title">📚 ADHD Practice Papers</div>
+          <div className="sec-desc">Designed with ADHD-native structure — Let's Recap + brain breaks + XP rewards</div>
+          <div className="papers-grid">
+            {PAPERS.map(p => <PaperCard key={p.id} p={p} isPast={false}/>)}
+          </div>
+
+          <div className="sec-label" style={{marginTop:32}}>REAL PAST PAPERS</div>
+          <div className="sec-title">📝 Official KS2 SATs — 2022 to 2025</div>
+          <div className="sec-desc">Crown copyright · Open Government Licence · 2021 & 2020 cancelled (COVID)</div>
+          <div className="papers-grid">
+            {PAST_PAPERS.concat(PAPERS_13_14).map(p => <PaperCard key={p.id} p={p} isPast={true}/>)}
+          </div>
+          <div style={{height:20}}/>
+        </div>
+      )}
+
+      {/* ══ SCREENER INTRO ══ */}
+      {screen==='screener-intro' && (
+        <div className="page">
+          <div className="screener-hero">
+            <div style={{fontSize:56,marginBottom:12}}>🧠</div>
+            <h2>Sensory Profile Screener</h2>
+            <p>Find out how YOUR brain processes the world — so you can build the perfect revision set-up. 7 domains, 35 questions, instant results.</p>
+            <p style={{fontSize:13,color:'rgba(255,255,255,.4)',marginTop:10}}>Based on the Short Sensory Profile (SSP) research.</p>
+          </div>
+          <div className="how-chips" style={{marginBottom:20}}>
+            {[['🎯','7 Sensory Domains','Sound, touch, movement, vision & more'],['⏱','5 Minutes','Go with your first instinct'],['📊','Instant Profile','Named sensory type + revision tips'],['💡','Real Strategies','Specific environment adaptations']].map(c=>(
+              <div className="chip" key={c[1]}><span className="chip-icon">{c[0]}</span><div className="chip-text"><h4>{c[1]}</h4><p>{c[2]}</p></div>
+            ))}
+          </div>
+          <div style={{background:'rgba(167,139,250,.1)',border:'1px solid rgba(167,139,250,.2)',borderRadius:'var(--r-md)',padding:'16px 18px',marginBottom:24}}>
+            <p style={{fontSize:13,fontWeight:800,color:'var(--purple)',marginBottom:4}}>🔬 Research-backed</p>
+            <p style={{fontSize:13,color:'var(--txt-dim)',lineHeight:1.55}}>Around 80% of children with ADHD have sensory processing differences that affect revision. Understanding yours isn't optional — it's the foundation.</p>
+          </div>
+          <button className="go-btn" style={{background:'linear-gradient(135deg,var(--purple),var(--pink))'}}
+            onClick={()=>{setScreenerStep(0);setScreenerAnswers(DOMAINS.map(()=>[null,null,null,null,null]));setScreen('screener-domain');}}>
+            Start Screener →
+          </button>
+          <div style={{height:20}}/>
+        </div>
+      )}
+
+      {/* ══ SCREENER DOMAIN ══ */}
+      {screen==='screener-domain' && (
+        <div className="page">
+          <div style={{maxWidth:640,margin:'0 auto'}}>
+            <div className="domain-pills">
+              {DOMAINS.map((d,i) => (
+                <div key={d.id} className={`dp${i<screenerStep?' done':i===screenerStep?' cur':''}`}
+                  style={i<screenerStep?{background:d.color,borderColor:d.color,color:'#000'}:i===screenerStep?{borderColor:d.color,color:d.color,background:`${d.color}22`}:{}}>
+                  {i<screenerStep?'✓':d.emoji}
+                </div>
+              ))}
+            </div>
+            <div className="domain-header" style={{background:`${DOMAINS[screenerStep].color}12`,borderColor:DOMAINS[screenerStep].color}}>
+              <div className="dh-num" style={{color:DOMAINS[screenerStep].color}}>Domain {screenerStep+1} of {DOMAINS.length}</div>
+              <div className="dh-title" style={{color:DOMAINS[screenerStep].color}}>{DOMAINS[screenerStep].emoji} {DOMAINS[screenerStep].label} Processing</div>
+              <div className="dh-sub" style={{color:'var(--txt-dim)'}}>How often does your child do these things?</div>
+            </div>
+            <div className="rating-grid">
+              {DOMAINS[screenerStep].questions.map((q,qi) => {
+                const cur = screenerAnswers[screenerStep][qi];
+                return (
+                  <div className="rating-row" key={qi}>
+                    <div className="rq">{qi+1}. {q}</div>
+                    <div className="rbtn-row">
+                      {['😊','🙂','😐','😟','😰'].map((emoji,val) => (
+                        <button key={val} className={`rbtn${cur===val?` s${val}`:''}`}
+                          onClick={()=>setAnswer(screenerStep,qi,val)}>
+                          <span className="rbi">{emoji}</span>
+                          {['Never','Rarely','Sometimes','Often','Always'][val]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="domain-nav">
+              {screenerStep>0 && <button className="dnav-btn dnav-back" onClick={()=>setScreenerStep(s=>s-1)}>← Back</button>}
+              <button className="dnav-btn"
+                style={{background:domainComplete(screenerStep)?`linear-gradient(135deg,${DOMAINS[screenerStep].color},${DOMAINS[screenerStep].color}BB)`:'rgba(255,255,255,.06)',color:domainComplete(screenerStep)?'#000':'var(--txt-faint)'}}
+                disabled={!domainComplete(screenerStep)}
+                onClick={()=>{ if(screenerStep<DOMAINS.length-1) setScreenerStep(s=>s+1); else setScreen('screener-results'); }}>
+                {screenerStep<DOMAINS.length-1?`Next: ${DOMAINS[screenerStep+1].label} →`:'See My Results 🎯'}
+              </button>
+            </div>
+            <div style={{height:20}}/>
+          </div>
+        </div>
+      )}
+
+      {/* ══ SCREENER RESULTS ══ */}
+      {screen==='screener-results' && (()=>{
+        const scores = DOMAINS.map((_,i)=>domainScore(i));
+        const total  = scores.reduce((a,b)=>a+b,0);
+        const profile = dominantProfile(scores);
+        const strategyMap = [
+          {n:'Auditory',s:['Noise-cancelling headphones during revision','Quiet predictable revision space','Allow soft background music if sound seeker','Warn before any loud or sudden sounds']},
+          {n:'Tactile',s:['Comfortable tagless clothing on revision days','Textured fidget tool in non-dominant hand','Never introduce new clothing on revision days','Fidget tools reduce distracting behaviour — keep them!']},
+          {n:'Movement',s:['Maximum 10-min sessions before a break — non-negotiable','Wobble cushion or standing desk if possible','5 star jumps between topics as standard','Allow pacing or walking while reciting facts']},
+          {n:'Body Awareness',s:['5-minute physical warm-up before every session','Weighted lap pad during seated work','Deep pressure before starting (wall push-ups)','Chunky pens or pencil grips for writing force']},
+          {n:'Visual',s:['One resource on desk at a time — clear everything else','Warm dim lighting rather than overhead fluorescents','Remove all visual clutter from revision space','Coloured overlays for screen or paper glare']},
+          {n:'Oral',s:['Crunchy snacks during revision sessions — this is regulating','Chewelry as a focus tool during work','Avoid new foods on revision days','Keep favourite drinks available throughout']},
+          {n:'Regulation',s:['Strict 10-min session limit — break is mandatory','30+ minutes decompression after school before revision','Same time same place every day — predictability is regulating','Visual schedule showing exactly what will happen']},
+        ];
+        const scoreBandColor = (s) => s<=5?'var(--green)':s<=10?'var(--yellow)':s<=15?'var(--orange)':'#EF4444';
+        const scoreBandLabel = (s) => s<=5?'Typical':s<=10?'Mild':s<=15?'Moderate':'Significant';
+        const topDomains = scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s).filter(x=>x.s>5).slice(0,2);
+        return (
+          <div className="page">
+            <div style={{maxWidth:640,margin:'0 auto'}}>
+              <div className="results-hero" style={{background:`linear-gradient(135deg,${profile.color}20,${profile.color}10)`,borderColor:`${profile.color}30`}}>
+                <div className="rh-emoji">{profile.emoji}</div>
+                <h2 className="rh-title">Sensory Profile Complete</h2>
+                <div className="rh-profile" style={{color:profile.color}}>{profile.name}</div>
+                <p className="rh-desc" style={{color:'var(--txt-dim)'}}>{profile.desc}</p>
+              </div>
+              <div className="score-summary">
+                <div className="ss-total">
+                  <div className="ss-n" style={{color:scoreBandColor(total/7)}}>{total}</div>
+                  <div className="ss-l">/ 140</div>
+                </div>
+                <div className="ss-desc" style={{background:`${scoreBandColor(total/7)}12`,border:`1px solid ${scoreBandColor(total/7)}30`}}>
+                  <h4 style={{color:scoreBandColor(total/7)}}>Overall: {total<=25?'Typical':total<=50?'Mild':total<=80?'Moderate':'Significant'}</h4>
+                  <p>{total<=25?'Sensory processing is generally typical. Minor adjustments may still help.':total<=50?'Mild differences present. Environmental changes will make a real difference.':'Notable sensory differences across multiple domains. Consistent adaptations recommended.'}</p>
+                </div>
+              </div>
+              <h3 style={{fontFamily:"'Baloo 2',sans-serif",fontSize:16,fontWeight:800,color:'var(--txt)',marginBottom:12}}>Scores by Domain</h3>
+              <div className="domain-bars">
+                {DOMAINS.map((d,i) => {
+                  const s=scores[i]; const pct=Math.round((s/20)*100);
+                  return (
+                    <div className="db-row" key={d.id}>
+                      <div className="db-top">
+                        <span className="db-name">{d.emoji} {d.label}</span>
+                        <span className="db-score" style={{color:scoreBandColor(s)}}>{s}/20 — {scoreBandLabel(s)}</span>
+                      </div>
+                      <div className="db-track"><div className="db-fill" style={{width:pct+'%',background:d.color}}/></div>
+                    </div>
+                  );
+                })}
+              </div>
+              {topDomains.length>0 && <>
+                <h3 style={{fontFamily:"'Baloo 2',sans-serif",fontSize:16,fontWeight:800,color:'var(--txt)',margin:'20px 0 12px'}}>Your Priority Revision Strategies</h3>
+                {topDomains.map(({i})=>{
+                  const d=DOMAINS[i]; const sm=strategyMap[i];
+                  return (
+                    <div className="strat-card" key={d.id} style={{borderColor:d.color}}>
+                      <h4 style={{color:d.color}}>{d.emoji} {sm.n} — Key Adaptations</h4>
+                      <ul>{sm.s.map(str=><li key={str} style={{color:'var(--txt-dim)'}}>{str}</li>)}</ul>
+                    </div>
+                  );
+                })}
+              </>}
+              <div style={{background:'rgba(34,211,238,.08)',border:'1px solid rgba(34,211,238,.2)',borderRadius:'var(--r-md)',padding:'16px 18px',margin:'20px 0'}}>
+                <p style={{fontSize:14,fontWeight:800,color:'var(--cyan)',marginBottom:5}}>🚀 SATs Quest is built for this profile</p>
+                <p style={{fontSize:13,color:'var(--txt-dim)',lineHeight:1.55}}>10-minute missions, built-in brain breaks, XP rewards and Let's Recap — all designed for the profile you just identified.</p>
+              </div>
+              <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+                <button style={{flex:1,padding:'14px',background:'linear-gradient(135deg,var(--cyan),var(--purple))',color:'#000',border:'none',borderRadius:'var(--r-md)',fontSize:14,fontWeight:900,fontFamily:"'Baloo 2',sans-serif",cursor:'pointer'}}
+                  onClick={()=>{setActiveTab('papers');setScreen('home');}}>Start Missions →</button>
+                <button style={{flex:'0 0 auto',padding:'14px 18px',background:'rgba(255,255,255,.06)',color:'var(--txt)',border:'1px solid rgba(255,255,255,.1)',borderRadius:'var(--r-md)',fontSize:13,fontWeight:800,fontFamily:"'Baloo 2',sans-serif",cursor:'pointer'}}
+                  onClick={()=>{setScreenerStep(0);setScreenerAnswers(DOMAINS.map(()=>[null,null,null,null,null]));setScreen('screener-domain');}}>Redo</button>
+              </div>
+              <div style={{height:20}}/>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ══ PAPER VIEW ══ */}
+      {screen==='paper' && paper && (
+        <div className="page">
+          <button className="back-btn" onClick={goHome}>← Back to Launch Pad</button>
+          <div className="paper-header" style={{'--ph-gradient':ACCENTS[(paper.id-1)%ACCENTS.length]}}>
+            <div className="ph-tag">{paper.year ? `${paper.year} · Paper ${paper.paper}` : `Paper ${paper.id}`}</div>
+            <div className="ph-title">{paper.icon} {paper.title}</div>
+            <div className="ph-sub">{paper.subtitle}</div>
+            <div style={{fontSize:13,color:'var(--txt-faint)',marginBottom:14}}>{paper.sections.length} sections · {paper.sections.reduce((a,s)=>a+s.questions.length,0)} questions · ⭐ {paper.totalXP} XP</div>
+            <div className="ph-bar"><div className="ph-fill" style={{width:`${getPaperProg(paper)*100}%`,background:ACCENTS[(paper.id-1)%ACCENTS.length]}}/></div>
+          </div>
+          <div className="sections-list">
+            {paper.sections.map((s,i) => {
+              const sc = secScore(s);
+              const col = getSectionColor(s);
+              return (
+                <div className="sec-card" key={s.id}
+                  style={{'--sc-color':col,'--sc-glow':getSectionGlow(s),'--sc-bg':`${col}15`}}
+                  onClick={()=>openSection(s)}>
+                  <div className="sec-icon-wrap" style={{background:`${col}15`}}>{s.icon}</div>
+                  <div className="sec-info">
+                    <h3>Section {i+1}: {s.title}</h3>
+                    <p>{s.questions.length} questions{sc?` · ${sc.correct}/${sc.total} correct`:''} · includes Recap</p>
+                  </div>
+                  <div className="sec-right">
+                    <div className="sec-xp">⭐ {s.xp} XP</div>
+                  </div>
+                  {secDone(s) && <div className="done-circle">✓</div>}
+                </div>
+              );
+            })}
+          </div>
+          <div style={{height:20}}/>
+        </div>
+      )}
+
+      {/* ══ RECAP ══ */}
+      {screen==='recap' && section && (() => {
+        const r = section.recap;
+        const col = getSectionColor(section);
+        return (
+          <div className="page">
+            <div className="recap-wrap">
+              <div className="recap-header" style={{background:`${col}12`,borderColor:`${col}25`}}>
+                <div className="recap-emoji">{r.emoji}</div>
+                <h2 className="recap-title" style={{color:col}}>{r.title}</h2>
+                <p className="recap-body" style={{color:'var(--txt-dim)'}}>{r.explanation}</p>
+              </div>
+              <div className="recap-examples">
+                {r.examples.map((ex,i) => (
+                  <div className="recap-ex" key={i}>
+                    <span className="rex-icon">{ex.emoji}</span>
+                    <div><div className="rex-title">{ex.title}</div><p className="rex-text">{ex.text}</p></div>
+                  </div>
+                ))}
+              </div>
+              <div className="key-rule-box" style={{background:`${col}10`,borderColor:`${col}30`}}>
+                <div className="key-rule-label" style={{color:col}}>🔑 Key Rule</div>
+                <div className="key-rule-text" style={{color:col}}>{r.keyRule}</div>
+              </div>
+              <button className="go-btn" style={{background:`linear-gradient(135deg,${col},${col}BB)`,color:'#000'}} onClick={startQuestions}>
+                Mission Start 🚀
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ══ QUESTIONS ══ */}
+      {screen==='section' && section && (
+        <div className="page">
+          <div className="q-wrap">
+            <div className="q-topbar">
+              <button style={{background:'none',border:`1.5px solid ${getSectionColor(section)}40`,color:getSectionColor(section),borderRadius:20,padding:'5px 14px',cursor:'pointer',fontWeight:700,fontSize:13,fontFamily:"'Nunito',sans-serif"}}
+                onClick={()=>setScreen('paper')}>← {paper.title}</button>
+              <span className="q-sect-name" style={{color:getSectionColor(section)}}>{section.title}</span>
+            </div>
+            <div style={{textAlign:'center',fontSize:12,color:'var(--txt-faint)',fontWeight:700,marginBottom:14}}>
+              Question {qIdx+1} of {section.questions.length}
+            </div>
+            <div className="q-progress">
+              {section.questions.map((_,i) => {
+                const r = answersRef.current[i];
+                let cls='q-dot';
+                if(i<answersRef.current.length) cls+=r?.ok?' ok':' bad';
+                else if(i===qIdx) cls+=' cur';
+                return <div key={i} className={cls}/>;
+              })}
+            </div>
+            {qIdx===0 && section.reminder && (
+              <div className="reminder-box" style={{borderColor:`${getSectionColor(section)}30`}}>
+                <h4 style={{color:getSectionColor(section)}}>📌 {section.reminder.title}</h4>
+                <ul>{section.reminder.points.map(p=><li key={p}>{p}</li>)}</ul>
+              </div>
+            )}
+            {section.tableData && (
+              <div className="tt-wrap">
+                <div className="tt-label">{section.tableData.title}</div>
+                <table className="tt">
+                  <thead><tr>{section.tableData.headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
+                  <tbody>{section.tableData.rows.map((row,ri)=><tr key={ri}>{row.map((c,ci)=><td key={ci}>{c}</td>)}</tr>)}</tbody>
+                </table>
+              </div>
+            )}
+            <div className="qcard" style={{'--q-accent':getSectionColor(section),'--q-color':getSectionColor(section)}}>
+              <div className="qnum" style={{color:getSectionColor(section)}}>Question {qIdx+1}</div>
+              <div className="qt">{section.questions[qIdx].text}</div>
+              {section.questions[qIdx].hint && (
+                <div className="qhint">
+                  <span className="qhint-icon">💡</span>
+                  <span className="qhint-text"><strong>Hint:</strong> {section.questions[qIdx].hint}</span>
+                </div>
+              )}
+              <div style={{marginTop:18}}>
+                <div className="ans-label">Your Answer</div>
+                <input ref={inputRef}
+                  className={`ans-input${feedback==='ok'?' ok':feedback==='bad'?' bad':''}`}
+                  type="text" placeholder="Type your answer here…"
+                  value={input} disabled={!!feedback}
+                  onChange={e=>setInput(e.target.value)}
+                  onKeyDown={e=>{if(e.key==='Enter'){feedback?nextQuestion():submitAnswer();}}}
+                />
+              </div>
+            </div>
+            {feedback && (
+              <div className={`feedback ${feedback}`}>
+                <span className="fb-icon">{feedback==='ok'?'🎉':'💪'}</span>
+                <div>
+                  <div className="fb-title">{feedback==='ok'?'Correct! +XP ⭐':'Not quite — keep going!'}</div>
+                  <div className="fb-body">
+                    {feedback==='bad'
+                      ? <>Answer: <span className="fb-ans">{section.questions[qIdx].answer}</span></>
+                      : 'Hit Next to continue!'}
+                  </div>
+                </div>
+              </div>
+            )}
+            {!feedback
+              ? <button className="check-btn" onClick={submitAnswer} disabled={!input.trim()}>Check Answer</button>
+              : <button className="check-btn next-btn" onClick={nextQuestion}>
+                  {qIdx<section.questions.length-1?'Next Question →':'Finish Section ✓'}
+                </button>
+            }
+          </div>
+        </div>
+      )}
+
+      {/* ══ BRAIN BREAK ══ */}
+      {screen==='brain-break' && section && (
+        <div className="page">
+          <div className="bb-screen">
+            <div className="bb-emoji">🧠</div>
+            <h2 className="bb-title">Recharge Time!</h2>
+            <p className="bb-text">{section.brainBreak}</p>
+            <BrainBreakTimer onDone={afterBreak}/>
+          </div>
+        </div>
+      )}
+
+      {/* ══ SECTION COMPLETE ══ */}
+      {screen==='sec-done' && section && (()=>{
+        const sc = secScore(section);
+        if(!sc) return null;
+        const pct = Math.round(sc.correct/sc.total*100);
+        const s = stars(pct);
+        return (
+          <div className="page">
+            <div className="sec-done-wrap">
+              <div className="done-burst">⭐</div>
+              <div className="done-title">Section Complete!</div>
+              <div className="done-section" style={{color:getSectionColor(section)}}>{section.title}</div>
+              <div className="done-pct">{pct}%</div>
+              <div className="done-lbl">{sc.correct} out of {sc.total} correct</div>
+              <div className="stars-row">{[1,2,3].map(n=><span key={n} className={`star${n<=s?'':' dim'}`}>⭐</span>)}</div>
+              <div className="score-chips">
+                <div className="score-chip"><div className="cn c-correct">{sc.correct}</div><div className="cl">Correct</div></div>
+                <div className="score-chip"><div className="cn c-wrong">{sc.total-sc.correct}</div><div className="cl">Review</div></div>
+                <div className="score-chip"><div className="cn c-xp">+{sc.xp}</div><div className="cl">XP</div></div>
+              </div>
+              <button className="cont-btn" onClick={continueFromSection} style={{background:'linear-gradient(135deg,var(--cyan),var(--purple))',color:'#000',border:'none',padding:'14px 32px',borderRadius:'var(--r-md)',fontSize:15,fontWeight:900,cursor:'pointer'}}>
+                {paper.sections.indexOf(section)<paper.sections.length-1?'Next Section →':'Finish Mission 🏆'}
+              </button>
+              <br/>
+              <button className="retry-link" onClick={()=>openSection(section)}>↺ Retry this section</button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ══ PAPER COMPLETE ══ */}
+      {screen==='paper-done' && paperResult && (
+        <div className="page">
+          <div className="paper-done-wrap">
+            <span className="trophy-emoji">🏆</span>
+            <h2 className="pd-title">Mission Complete!</h2>
+            <div className="pd-paper" style={{color:ACCENTS[(paper.id-1)%ACCENTS.length].includes('22D3EE')?'var(--cyan)':'var(--purple)'}}>{paper.title}</div>
+            <div className="pd-xp-big">⭐ {paperResult.txp}</div>
+            <div className="pd-pct">{Math.round(paperResult.tc/paperResult.tt*100)}%</div>
+            <div className="pd-lbl">{paperResult.tc}/{paperResult.tt} correct · Total session XP: {totalXP}</div>
+            <div className="stars-row">{[1,2,3].map(n=><span key={n} className={`star${n<=stars(Math.round(paperResult.tc/paperResult.tt*100))?'':' dim'}`}>⭐</span>)}</div>
+            {streak.count > 0 && (
+              <div className="streak-bar">
+                <span style={{fontSize:24}}>🔥</span>
+                <span className="streak-txt">{streak.count} mission{streak.count>1?'s':''} completed today!</span>
+              </div>
+            )}
+            <button className="share-btn" onClick={()=>setShareModal({text:paperResult.shareText})}>
+              📋 Share Results with Parent / SENCO
+            </button>
+            <div className="btn-row">
+              <button className="action-btn" style={{background:'linear-gradient(135deg,var(--cyan),var(--purple))'}} onClick={goHome}>Choose a Mission</button>
+              <button className="action-btn" style={{background:'rgba(255,255,255,.08)',color:'var(--txt)'}} onClick={()=>{setScreen('paper');setPaperResult(null);}}>Review</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+function BrainBreakTimer({ onDone }) {
+  const [sec, setSec] = React.useState(60);
+  React.useEffect(()=>{
+    if(sec<=0) return;
+    const t=setTimeout(()=>setSec(s=>s-1),1000);
+    return ()=>clearTimeout(t);
+  },[sec]);
+  const pct = `${(sec/60)*100}%`;
+  return (
+    <>
+      <div className="bb-timer-ring" style={{'--pct':pct}}>
+        <div className="bb-timer-inner">
+          <div className="bb-secs">{sec}</div>
+          <div className="bb-slbl">seconds</div>
+        </div>
+      </div>
+      <button className="cont-btn" onClick={onDone}>{sec<=0?"Let's Go! 🚀":"Skip →"}</button>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+</script>
+</body>
+</html>
